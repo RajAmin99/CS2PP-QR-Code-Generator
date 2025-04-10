@@ -1,27 +1,27 @@
 # CS2PP CW2 Practical B Group 07
 
-# QR CODE COURSEWORK
+## QR CODE COURSEWORK
 
 
-## Operating Instructions and Functionality
+### Operating Instructions and Functionality
 
 
-## Summary of Programming Techniques
+### Summary of Programming Techniques
 
 
-## Summary of Social, Legal and Ethical Concepts
+### Summary of Social, Legal and Ethical Concepts
 
 
-## Weaknesses and Flaws
+### Weaknesses and Flaws
 
 
-## Data Integrity and Security
+### Data Integrity and Security
 
 
-# Real-Life Suitability
+### Real-Life Suitability
 
 
-## Intermediate Proofs
+### Intermediate Proofs
 
 
-## Screen-Recording of Usage
+### Screen-Recording of Usage
