@@ -7,10 +7,11 @@
 def main():
     pass
 
-"""
-This function only runs if the file its in is being run, if a file is imported anywhere, this function doesnt run
-So that means you can use it in individual documents to test things, and when they're imported into the main file (this one)
-the function wont matter.
-"""
+
 if __name__ == "__main__":
     main()
+    """
+    This function only runs if the file its in is being run, if a file is imported anywhere, this function doesnt run
+    So that means you can use it in individual documents to test things, and when they're imported into the main file (this one)
+    the function wont matter.
+    """
