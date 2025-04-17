@@ -12,7 +12,7 @@
 <div>
 <ul style="list-style-type:square;">
     <li>Data Analysis</li>
-    <li>Data Structures</li>
+    <li>Data Encoding</li>
 </ul>
 </div>
 
