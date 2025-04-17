@@ -10,10 +10,12 @@
 ### Summary of Programming Techniques
 
 <div>
-<ul style="list-style-type:square;">
-    <li>Data Analysis</li>
-    <li>Data Encoding</li>
-</ul>
+<dl style="list-style-type:square;">
+    <dt><b>Data Analysis</b></dt>
+    <dd>A QR code encodes a string of text. The QR standard has four modes for encoding text: numeric, alphanumeric, byte, and Kanji. Each mode encodes the text as a string of bits (1s and 0s), but each mode uses a different method for converting the text into bits, and each encoding method is optimized to encode the data with the shortest possible string of bits. Therefore, your first step should be to perform data analysis to determine whether your text can be encoded in numeric, alphanumeric, byte, or Kanji mode, then select the most optimal mode for your text.</dd>
+    <dt><b>Data Encoding</b></dt>
+    <dd>Now that you have selected the appropriate encoding mode for your text, the next step is to encode the text. The data encoding section describes this process in detail for each encoding mode. The result of this step is a string of bits that is split up into data codewords that are each 8 bits long.</dd>
+</dl>
 </div>
 
 ### Summary of Social, Legal and Ethical Concepts
