@@ -3,6 +3,12 @@
 # This is for import statements (from our individual code documents)
 # import ...
 
+# Data Encoder imported from Raj
+from DataEncoding import Encoder
+
+# Matrix Builder imported from Alex
+from MatrixBuilder import MatrixBuilder
+
 # This is the main function/loop where everything final will be executed/handled
 def main():
     pass
