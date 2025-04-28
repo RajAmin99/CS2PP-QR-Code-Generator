@@ -10,21 +10,30 @@ class Encoder:
         1: 19, # Version 1
         2: 34 # Version 2
         }
+        self.version: int = 0
+
+    def getVersion(self) -> int:
+        return self.version
 
     def versionDetection(self, data):
         if len(data) <= self._capacities[1]:
+            self.version = 1
             return 1
         elif len(data) <= self._capacities[2]:
+            self.version = 2
             return 2
         else:
-            raise ValueError("Data is too long for the current versioning system.")
+            raise ValueError("Data is too long for encoding capabilities")
 
 
 
+    def encode(self, data: str):
+        match self.versionDetection(data):
+            case 1:
+                pass
+            case 2:
+                pass
 
-
-    def encode(self, data):
-        pass
 
 
 if __name__ == "__main__":
