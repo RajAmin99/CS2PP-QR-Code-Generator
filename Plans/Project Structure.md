@@ -5,7 +5,7 @@ How should files be split into modules to code (what should be imported into mai
 
 * QR Generation File?
 
-* QR Display File?
+* QR Display File??
 
 ## QR Display:
 
