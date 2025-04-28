@@ -19,23 +19,26 @@ class Encoder:
         byte_length = len(data.encode('iso-8859-1'))
         if byte_length <= self._capacities[1]:
             self.version = 1
+            print(f"version: {self.version}\nstring: {data}\nstring length: {len(data)}\nbyte length: {byte_length}\n")
             return 1
         elif byte_length <= self._capacities[2]:
             self.version = 2
+            print(f"version: {self.version}\nstring: {data}\nstring length: {len(data)}\nbyte length: {byte_length}\n")
             return 2
         else:
             raise ValueError("Data is too long for encoding capabilities")
 
 
-    @classmethod
-    def encode(cls, data: str):
-        match cls.versionDetection(data):
+    def encode(self, data: str):
+        match self.versionDetection(data):
             case 1:
-                pass
+                print("Encoding data for version 1")
+
             case 2:
-                pass
+                print("Encoding data for version 2")
 
 
 
 if __name__ == "__main__":
-    print(Encoder.encode(example := "Hello"))
+    encoder = Encoder()
+    encoder.encode(example := "")
