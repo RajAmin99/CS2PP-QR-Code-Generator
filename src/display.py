@@ -5,6 +5,7 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QPixmap
 
+#test
 
 class QRCodeDialog(QDialog):
     def __init__(self, image_path):
