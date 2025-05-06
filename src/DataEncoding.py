@@ -5,6 +5,23 @@ This will be used for encoding the data received (likely from the user) and pass
 """
 from typing import List
 
+
+def _str_to_bytes(data: str) -> List[int]:
+    return list(data.encode('iso-8859-1'))
+
+
+def _int_to_bits(value: int, length: int) -> List[int]:
+    return [(value >> bit) & 1 for bit in range(length - 1, -1, -1)]
+
+
+def _bits_to_codewords(bits: List[int]) -> List[int]:
+    """Split bit-list into 8-bit integers."""
+    return [
+        sum(bit << (7 - idx) for idx, bit in enumerate(bits[i:i + 8]))
+        for i in range(0, len(bits), 8)
+    ]
+
+
 class Encoder:
     def __init__(self):
         # Capacities of Bytes before padding
@@ -29,12 +46,6 @@ class Encoder:
             return 2
         else:
             raise ValueError("Data is too long for encoding capabilities")
-
-    def _str_to_bytes(self, data: str) -> List[int]:
-        return list(data.encode('iso-8859-1'))
-
-    def _int_to_bits(self, value: int, length: int) -> List[int]:
-        return [(value >> bit) & 1 for bit in range(length - 1, -1, -1)]
 
     def _add_terminator_and_pad(self, bits: List[int], version: int) -> List[int]:
         """
@@ -62,35 +73,28 @@ class Encoder:
             i += 1
 
         for b in pad_bytes:
-            bits += self._int_to_bits(b, 8)
+            bits += _int_to_bits(b, 8)
 
         return bits
 
-    def _bits_to_codewords(self, bits: List[int]) -> List[int]:
-        """Split bit-list into 8-bit integers."""
-        return [
-            sum(bit << (7 - idx) for idx, bit in enumerate(bits[i:i + 8]))
-            for i in range(0, len(bits), 8)
-        ]
-
     def encode_data(self, data: str):
         version = self.versionDetection(data)
-        byte_vals = self._str_to_bytes(data)
+        byte_vals = _str_to_bytes(data)
 
         bits: List[int] = [0, 1, 0, 0]
 
         # 2) character count (8 bits for versions 1-9)
-        bits += self._int_to_bits(len(byte_vals), 8)
+        bits += _int_to_bits(len(byte_vals), 8)
 
         # 3) data bits
         for b in byte_vals:
-            bits += self._int_to_bits(b, 8)
+            bits += _int_to_bits(b, 8)
 
         # 4) terminator, alignment and pad codewords
         bits = self._add_terminator_and_pad(bits, version)
 
         # 5) chunk into 8-bit codewords
-        codewords = self._bits_to_codewords(bits)
+        codewords = _bits_to_codewords(bits)
         return codewords
 
 
