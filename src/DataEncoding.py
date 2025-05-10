@@ -15,7 +15,9 @@ def _int_to_bits(value: int, length: int) -> List[int]:
 
 
 def _bits_to_codewords(bits: List[int]) -> List[int]:
-    """Split bit-list into 8-bit integers."""
+    """
+    Split bit-list into 8-bit integers.
+    """
     return [
         sum(bit << (7 - idx) for idx, bit in enumerate(bits[i:i + 8]))
         for i in range(0, len(bits), 8)
@@ -29,12 +31,12 @@ class Encoder:
         1: 19, # Version 1
         2: 34 # Version 2
         }
-        self.version: int = 1
+        self.version: int = 1 #set by default to version 1
 
     def _getVersion(self) -> int:
         return self.version
 
-    def versionDetection(self, data: str):
+    def versionDetection(self, data: str) -> int:
         byte_length = len(data.encode('iso-8859-1'))
         if byte_length <= self._capacities[1]:
             self.version = 1
