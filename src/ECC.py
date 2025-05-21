@@ -41,7 +41,7 @@ class ErrorCorrectionEngine:
             "total_codewords": len(encoded)
         }
 
-if __name__ = "__main__":
+if __name__ == "__main__":
     engine = ErrorCorrectionEngine()
     # uncomment once connected with module 1 (Encoder Class)
     # encoder = Encoder()
