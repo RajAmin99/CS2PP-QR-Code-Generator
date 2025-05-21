@@ -1,7 +1,13 @@
-# Alex
+# <u>Alex</u>
+qr matrix builder
 
-# Raj
+# <u>Raj</u>
+qr data encoder
 
-# Noah
+# <u>Noah</u>
+intial tkinter setup
+- input
+- qr code display (example)
 
-# Juliusz
+# <u>Juliusz</u>
+error correction engine
