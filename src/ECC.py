@@ -1,4 +1,5 @@
 from reedsolo import RSCodec
+import DataEncoding
 
 class ErrorCorrectionEngine:
     def __init__(self):
@@ -44,37 +45,37 @@ class ErrorCorrectionEngine:
 if __name__ == "__main__":
     engine = ErrorCorrectionEngine()
     # uncomment once connected with module 1 (Encoder Class)
-    # encoder = Encoder()
-    # user_input = input("input url here: ")
-    # data_bytes = encoder.encode_data(user_input)
-    #data_codewords = engine.generate_ecc(data_bytes)
-    #print("Data after error correction: ", data_codewords)
+    encoder = DataEncoding.Encoder()
+    user_input = input("input url here: ")
+    data_bytes = encoder.encode_data(user_input)
+    data_codewords = engine.generate_ecc(data_bytes)
+    print("Data after error correction: ", data_codewords)
 
-def test_version1_auto_detect():
-    engine = ErrorCorrectionEngine()
-    data = b"HELLO"  # 5 bytes (fits Version 1)
-    result = engine.generate_ecc(data)
-    
-    assert result["version"] == 1
-    assert result["ecc_level"] == "L"
-    assert len(result["ecc_codewords"]) == 7
+    def test_version1_auto_detect():
+        engine = ErrorCorrectionEngine()
+        data = b"HELLO"  # 5 bytes (fits Version 1)
+        result = engine.generate_ecc(data)
 
-def test_version2_auto_detect():
-    engine = ErrorCorrectionEngine()
-    data = b"THIS_IS_A_LONGER_STRING_FOR_VER"  # 35 bytes (needs Version 2)
-    result = engine.generate_ecc(data)
-    
-    assert result["version"] == 2
-    assert result["ecc_level"] == "M"
-    assert len(result["ecc_codewords"]) == 10
+        assert result["version"] == 1
+        assert result["ecc_level"] == "L"
+        assert len(result["ecc_codewords"]) == 7
 
-def test_input_too_long():
-    engine = ErrorCorrectionEngine()
-    data = b"THIS_IS_A_LONGER_STRING_FOR_VERSION_2"  # Exceeds Version 2's 34-byte limit
-    try:
-        engine.generate_ecc(data)
-        assert False, "Should raise ValueError"
-    except ValueError as e:
-        assert "Input too long" in str(e)
+    def test_version2_auto_detect():
+        engine = ErrorCorrectionEngine()
+        data = b"THIS_IS_A_LONGER_STRING_FOR_VER"  # 35 bytes (needs Version 2)
+        result = engine.generate_ecc(data)
+
+        assert result["version"] == 2
+        assert result["ecc_level"] == "M"
+        assert len(result["ecc_codewords"]) == 10
+
+    def test_input_too_long():
+        engine = ErrorCorrectionEngine()
+        data = b"THIS_IS_A_LONGER_STRING_FOR_VERSION_2"  # Exceeds Version 2's 34-byte limit
+        try:
+            engine.generate_ecc(data)
+            assert False, "Should raise ValueError"
+        except ValueError as e:
+            assert "Input too long" in str(e)
 
 
