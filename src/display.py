@@ -55,7 +55,7 @@ class QRApp(QWidget):
         self.layout.addWidget(self.entry)
 
         self.warning_label = QLabel(
-            "⚠️ Be cautious: QR codes can lead to phishing scams or malicious links."
+            "Be careful: QR codes can lead to phishing scams or malicious links."
         )
         self.warning_label.setStyleSheet("color: red; font-weight: bold;")
         self.layout.addWidget(self.warning_label)
