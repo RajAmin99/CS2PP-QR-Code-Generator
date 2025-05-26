@@ -1,3 +1,7 @@
+# Group Reflections
+
+### Events:
+
 Whatsapp group chat created by Noah 28/03/25
 
 Repository created by Raj 08/04/25
@@ -16,13 +20,15 @@ Repository created by Raj 08/04/25
 **Fouth meeting:** Alex, Noha, Raj, Juliusz 26/05/25 - in person meeting
 - linking together and refinements
 
-**Group contributions:**
+### Group contributions:
 Raj Amin: 100%
 Juliusz Kozlowski: 100%
 Alex Mee: 100%
 Noah Barford: 100% 
 Krzysztof Cichocki: 0%
 
+### Reflections:
+
 As a group, we all knew each other in some capacity before we started the project, this meant we could communicate our strengths and weaknesses quickly and effectively. Throughout the entire process, we have been communicating on whatsapp, discussing our progress and when to next meet. From the start we had a group member not communicate with us, we later found out he has suspended University for health reasons, this unfortunately left us moving from a 5 person group to a 4 person group, meaning we all had to pick up more work.
 
-We split tasks up in the following manner: Alex took on the matrix builder, Raj took on the data encoding with version extension, Juliusz took on the error correction handling, multiple masking patterns, penalty scoring and version extension and Noah took on the GUI creation, input and display of the QR Code. These tasks were initially split up using AI as a suggestion, we took inspiration and made a few tweaks. This saved time and allowed people to get straight on with what they wanted to do.
+We split tasks up in the following manner: Alex took on the matrix builder, Raj took on the data encoding with version extension, Juliusz took on the error correction handling, multiple masking patterns, penalty scoring and version extension and Noah took on the GUI creation, input and display of the QR Code. These tasks were initially split up using AI as a suggestion (as can be seen in "Plans/Task Splitting and Assignment.md"), we took inspiration and made a few tweaks. This saved time and allowed people to get straight on with what they wanted to do.
