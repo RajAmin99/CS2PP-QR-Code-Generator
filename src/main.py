@@ -260,6 +260,34 @@ def add_data_bits(matrix, binary_str):
 
     return matrix
 
+# Function which returns an empty matrix with only the required patterns and reserved areas
+def create_matrix_of_patterns(current_version):
+
+    # create empty matrix
+    matrix_dimension = ((current_version - 1) * 4) + 21
+    matrix = [[None for _ in range(matrix_dimension)] for _ in range(matrix_dimension)]
+
+    # use function to set finder patterns
+    matrix = set_finder_patterns(matrix, current_version)
+
+    # add separators
+    matrix = add_separators(matrix)
+
+    # add alignment pattern if required
+    if current_version >= 2:
+        matrix = add_alignment_pattern(matrix)
+
+    # add timing patterns
+    matrix = add_timing_patterns(matrix)
+
+    # add dark module
+    matrix = add_dark_module(matrix, current_version)
+
+    # add reserved areas
+    matrix = add_reserved_areas(matrix)
+
+    return matrix
+
 testdata = {'data': [65, 134, 135, 71, 71, 7, 51, 162, 242, 119, 119, 114, 231, 54, 134, 247, 39, 71, 87, 38, 194, 230, 23, 66, 240, 236, 17, 236, 17, 236, 17],
             'ecc_codewords': bytearray(b'\xe8;\xa7\xefq\xbc\xaf\x0e8^'),
             'version': 2, 'ecc_level': 'M', 'total_codewords': 441}
