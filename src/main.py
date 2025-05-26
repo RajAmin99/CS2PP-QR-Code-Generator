@@ -15,9 +15,8 @@ def build_matrix(data_blocks):
     full_codewords = bytearray(data_bytes + list(data_blocks['ecc_codewords']))
     binary_str = ''.join(format(b, '08b') for b in full_codewords)
 
-    # set matrix size we expect: V1: 21x21 and V2: 25x25
-    matrix_dimension = ((current_version-1)*4)+21
-    matrix = [[None for _ in range(matrix_dimension)] for _ in range(matrix_dimension)]
+    # call function to create matrix
+    matrix = create_matrix(current_version)
 
     # use function to set finder patterns
     matrix = set_finder_patterns(matrix, current_version)
@@ -45,6 +44,13 @@ def build_matrix(data_blocks):
 
     print_matrix(matrix) # Printing class
 
+def create_matrix(current_version):
+    # set matrix size we expect: V1: 21x21 and V2: 25x25
+    matrix_dimension = ((current_version-1)*4)+21
+    matrix = [[None for _ in range(matrix_dimension)] for _ in range(matrix_dimension)]
+    return matrix
+
+# Function to set the finder patterns
 def set_finder_patterns(matrix, current_version):
     # set finder patterns
     matrix = add_pattern_finder(matrix, 0, 0)  # top left
