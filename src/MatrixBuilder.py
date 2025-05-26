@@ -47,6 +47,8 @@ def build_matrix(data_blocks):
     print_matrix(matrix)
     print(binary_str)
 
+    return matrix
+
 def add_pattern_finder(matrix, x_pos, y_pos):
 
     try:

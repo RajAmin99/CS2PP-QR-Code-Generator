@@ -1,32 +1,71 @@
-#! python3
+# main.py
 
-# This is for import statements (from our individual code documents)
-import DataEncoding
-import ECC
-import display as gui
-from MatrixBuilder import *
 import sys
-
-# This is for the GUI import, which will be used to display the QR code
-def GUI():
-    app = gui.QApplication(sys.argv)
-    window = gui.QRApp()
-    window.show()
-    sys.exit(app.exec_())
+from PyQt5.QtWidgets import QApplication, QMessageBox
+from display import QRApp, matrix_to_qpixmap, QRCodeDialog
+from ECC import ErrorCorrectionEngine
+from MatrixBuilder import build_matrix
+import DataEncoding
 
 
 Encoder = DataEncoding.Encoder()
-ErrorCorrectionEngine = ECC.ErrorCorrectionEngine()
+ecc_engine = ErrorCorrectionEngine()
+
+class FullQRApp(QRApp):
+    def generate_qr_code(self):
+        text = self.entry.text()
+        if not text:
+            QMessageBox.warning(self, "Warning", "Entry is empty!")
+            return
+
+        # Confirm user wants to proceed
+        reply = QMessageBox.question(
+            self,
+            "Security Warning",
+            "QR codes can lead to malicious links.\n"
+            "Generate and view this code?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        )
+        if reply != QMessageBox.Yes:
+            return
+
+        data_bytes = Encoder.encode_data(text)
+        print("data_bytes:", data_bytes, type(data_bytes))
+        assert data_bytes is not None
+
+        blocks = ecc_engine.generate_ecc(data_bytes)
+        print("blocks:", blocks, type(blocks))
+        assert blocks is not None
+
+        matrix = build_matrix(blocks)
+        print("matrix:", matrix, type(matrix))
+        assert matrix is not None
+
+        try:
+            # 1. turn your text (link) into a byte payload
+            data_bytes = Encoder.encode_data(text)
+
+            # 2. attach ECC codewords
+            blocks = ecc_engine.generate_ecc(data_bytes)
+
+            # 3. build the 2D matrix
+            matrix = build_matrix(blocks)
+
+            # 4. convert to a QPixmap and pop up the dialog
+            pixmap = matrix_to_qpixmap(matrix, square_size=6)
+            dialog = QRCodeDialog(pixmap)
+            dialog.exec_()
+
+        except Exception as e:
+            QMessageBox.critical(self, "Error", str(e))
+            print(f"Error generating QR code: {e}")
 
 
-# This is the main function/loop where everything final will be executed/handled
-# Importing the necessary classes from the modules
-def main():
-    build_matrix(testdata2)
-
-    # import display module and run GUI, things still need to be returned TO the GUI to display things
-    GUI()
 
 
 if __name__ == "__main__":
-    main()
+    app = QApplication(sys.argv)
+    window = FullQRApp()
+    window.show()
+    sys.exit(app.exec_())
