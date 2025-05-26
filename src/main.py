@@ -3,10 +3,24 @@
 # This is for import statements (from our individual code documents)
 import DataEncoding
 import ECC
-import display
+import display as gui
+import sys
+
+# This is for the GUI import, which will be used to display the QR code
+def GUI():
+    app = gui.QApplication(sys.argv)
+    window = gui.QRApp()
+    window.show()
+    sys.exit(app.exec_())
 
 # This is the main function/loop where everything final will be executed/handled
 def main():
+
+    # Importing the necessary classes from the modules
+    Encoder = DataEncoding.Encoder()
+    ErrorCorrectionEngine = ECC.ErrorCorrectionEngine()
+
+
     def print_matrix(matrix):
         for row in matrix:
             print(row)
@@ -209,6 +223,9 @@ def main():
         'total_codewords': 44 + 18  # 62 codewords
     }
     build_matrix(testdata2)
+
+    # import display module and run GUI, things still need to be returned TO the GUI to display things
+    GUI()
 
 
 if __name__ == "__main__":
