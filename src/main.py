@@ -1,7 +1,9 @@
 #! python3
 
 # This is for import statements (from our individual code documents)
-# import ...
+import DataEncoding
+import ECC
+import display
 
 # This is the main function/loop where everything final will be executed/handled
 def main():
