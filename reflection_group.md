@@ -6,25 +6,40 @@ Whatsapp group chat created by Noah 28/03/25
 
 Repository created by Raj 08/04/25
 
-**First meeting:** Noah, Juliusz, Raj 24/04/25 - in person meeting
+### Meetings:
+
+**24/04/25:** Noah, Juliusz, Raj - in person meeting
 (Alex not available but working online)
 - setup and task splitting
 
-**Second meeting:** Noah, Alex, Raj 28/04/25 - online call
+**28/04/25:** Noah, Alex, Raj - online call
 (Juliusz not available but continued to work)
 - check up and further updates
 
-**Third meeting:** Alex, Noah, Raj, Juliusz 21/05/25 - in person meeting
+**21/05/25:** Alex, Noah, Raj, Juliusz - in person meeting
 - check up and further refinements
 
-**Fourth meeting:** Alex, Noha, Raj, Juliusz 26/05/25 - in person meeting
+**26/05/25:** Alex, Noah, Raj, Juliusz - in person meeting
 - linking together and refinements
+
+**27/05/25:** Alex, Noah, Raj - in person meeting
+- reserved space and masking refinements
+
+**28/05/25:** Alex, Noah, Raj, Juliusz - in person meeting
+- df
+
+**29/05/25:** Alex, Noah, Raj, Juliusz - in person meeting
+- dfg
 
 ### Group contributions:
 Raj Amin: 100%
+
 Juliusz Kozlowski: 100%
+
 Alex Mee: 100%
+
 Noah Barford: 100% 
+
 Krzysztof Cichocki: 0%
 
 ### Reflections:
