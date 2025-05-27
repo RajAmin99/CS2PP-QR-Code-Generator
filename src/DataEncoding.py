@@ -79,7 +79,7 @@ class Encoder:
 
         return bits
 
-    def encode_data(self, data: str):
+    def encode_data(self, data: str) -> List[int]:
         version = self.versionDetection(data)
         byte_vals = _str_to_bytes(data)
 

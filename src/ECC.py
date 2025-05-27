@@ -1,12 +1,11 @@
 from reedsolo import RSCodec
 import DataEncoding
 
+Encoder = DataEncoding.Encoder()
+
 class ErrorCorrectionEngine:
     def __init__(self):
-        self.version_thresholds = {
-            1: 19,# V1 up to 19 bytes (21x21 matrix)
-            2: 34# V2 up to 34 bytes (25x25 matrix)
-        }
+        self.version_thresholds = Encoder.capacities
         
         # error correction configuration for each version
         self.ecc_config = {

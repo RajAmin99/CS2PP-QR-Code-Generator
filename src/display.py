@@ -85,7 +85,8 @@ class QRApp(QWidget):
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No
         )
-
+        """
+        # Test Matrix
         if reply == QMessageBox.Yes:
             qr_matrix = [
                 [1, 0, 1, 1, 0],
@@ -97,6 +98,7 @@ class QRApp(QWidget):
             pixmap = matrix_to_qpixmap(qr_matrix, square_size=5)
             dialog = QRCodeDialog(pixmap)
             dialog.exec_()
+        """
 
 
 if __name__ == "__main__":
