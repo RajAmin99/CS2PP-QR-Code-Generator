@@ -57,7 +57,8 @@ class FullQRApp(QRApp):
             print(f"Blocks: {blocks}\n\n")
             # 3. build the 2D matrix
             matrix, protected_areas = build_matrix(blocks)
-            matrix = ecc_engine.evaluate_masks(matrix, protected_areas)
+            mask_result = ecc_engine.evaluate_masks(matrix, protected_areas)
+            matrix = mask_result["masked_matrix"]
 
             # 4. convert to a QPixmap and pop up the dialog
             pixmap = matrix_to_qpixmap(matrix, square_size=6)

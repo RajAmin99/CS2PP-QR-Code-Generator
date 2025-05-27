@@ -52,9 +52,16 @@ def add_separators(matrix, protected):
     size = len(matrix)
     # Horizontal separators
     for i in range(8):
-        protected.update({(7, i), (i, 7)})  # Top-left
-        protected.update({(7, size - 1 - i), (size - 1 - i, 7)})  # Top-right
-        protected.update({(size - 8 + i, 7), (7, size - 8 + i)})  # Bottom-left
+        # Top-left
+        matrix[7][i] = 0
+        matrix[i][7] = 0
+        # Top-right
+        matrix[7][size - 1 - i] = 0
+        matrix[size - 1 - i][7] = 0
+        # Bottom-left
+        matrix[size - 8 + i][7] = 0
+        matrix[7][size - 8 + i] = 0
+        protected.update({(7, i), (i, 7), (7, size - 1 - i), (size - 1 - i, 7), (size - 8 + i, 7), (7, size - 8 + i)})
     return matrix, protected
 
 
@@ -102,17 +109,20 @@ def add_dark_module(matrix, version, protected):
 
 
 def add_reserved_areas(matrix, protected):
-    """Reserve format/version info areas"""
+    """Reserve format/version info areas and initialize to 0"""
     size = len(matrix)
     # Format info around finders
     for i in range(9):
-        protected.update({
-            (8, i), (i, 8),  # Top-left
+        positions = [
+            (8, i), (i, 8),           # Top-left
             (8, size - 1 - i), (size - 1 - i, 8),  # Top-right
             (size - 8, i), (i, size - 8)  # Bottom-left
-        })
+        ]
+        for (row, col) in positions:
+            if matrix[row][col] is None:  # Only initialize if not already set
+                matrix[row][col] = 0
+            protected.add((row, col))
     return matrix, protected
-
 
 def add_data_bits(matrix, binary_str, protected):
     """Place data bits while respecting protected areas"""
@@ -121,11 +131,15 @@ def add_data_bits(matrix, binary_str, protected):
     direction = -1  # Start upward
 
     for right in range(size - 1, 0, -2):
-        if right <= 6: right -= 1  # Skip vertical timing pattern
+        if right <= 6:
+            right -= 1  # Skip vertical timing pattern
 
         for vertical in range(size):
             for col in (right, right - 1):
                 row = size - 1 - vertical if direction == -1 else vertical
+
+                if col < 0:  # Prevent negative column indices
+                    continue
 
                 if matrix[row][col] is None and (row, col) not in protected:
                     if bit_index < len(binary_str):
@@ -135,5 +149,11 @@ def add_data_bits(matrix, binary_str, protected):
                         matrix[row][col] = 0  # Padding
 
         direction *= -1  # Reverse direction
+
+    # Fill any remaining None cells with 0
+    for row in range(size):
+        for col in range(size):
+            if matrix[row][col] is None and (row, col) not in protected:
+                matrix[row][col] = 0
 
     return matrix
