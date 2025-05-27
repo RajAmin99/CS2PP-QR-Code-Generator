@@ -30,6 +30,8 @@ class FullQRApp(QRApp):
         if reply != QMessageBox.Yes:
             return
 
+        """
+        # Assertions for debugging purposes
         data_bytes = Encoder.encode_data(text)
         print("data_bytes:", data_bytes, type(data_bytes))
         assert data_bytes is not None
@@ -41,16 +43,21 @@ class FullQRApp(QRApp):
         matrix = build_matrix(blocks)
         print("matrix:", matrix, type(matrix))
         assert matrix is not None
+        """
 
         try:
             # 1. turn your text (link) into a byte payload
+            print(f"text: {text}\n\n")
             data_bytes = Encoder.encode_data(text)
 
+            print(f"Data Bytes: {data_bytes}\n\n")
             # 2. attach ECC codewords
             blocks = ecc_engine.generate_ecc(data_bytes)
 
+            print(f"Blocks: {blocks}\n\n")
             # 3. build the 2D matrix
-            matrix = build_matrix(blocks)
+            matrix, protected_areas = build_matrix(blocks)
+            matrix = ecc_engine.evaluate_masks(matrix, protected_areas)
 
             # 4. convert to a QPixmap and pop up the dialog
             pixmap = matrix_to_qpixmap(matrix, square_size=6)
