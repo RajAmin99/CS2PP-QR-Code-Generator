@@ -98,7 +98,6 @@ class QRApp(QWidget):
             pixmap = matrix_to_qpixmap(qr_matrix, square_size=5)
             dialog = QRCodeDialog(pixmap)
             dialog.exec_()
-        """
 
 
 if __name__ == "__main__":
