@@ -7,7 +7,8 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QColor, QImage, QPixmap
-from display import QRApp, QRCodeDialog
+# Import display-related classes and functions from display.py
+from display import QRApp, QRCodeDialog, SettingsDialog, SlideshowOverviewDialog, matrix_to_colored_qpixmap
 from ECC import ErrorCorrectionEngine
 from MatrixBuilder import (
     build_matrix, add_finder_pattern, add_separators, add_timing_patterns,
@@ -18,148 +19,6 @@ from Format_String_Generator import *
 
 Encoder = DataEncoding.Encoder()
 ecc_engine = ErrorCorrectionEngine()
-
-
-def matrix_to_colored_qpixmap(matrix, square_size=6, dark_color_str="black", light_color_str="white"):
-    height = len(matrix)
-    width = len(matrix[0])
-
-    # Attempt to parse custom color strings
-    try:
-        dark_qcolor = QColor(dark_color_str)
-        if not dark_qcolor.isValid():
-            print(f"Warning: Invalid dark color string '{dark_color_str}'. Using default black.")
-            dark_qcolor = QColor("black")
-        dark = (dark_qcolor.red(), dark_qcolor.green(), dark_qcolor.blue())
-    except Exception as e:
-        print(f"Error parsing dark color '{dark_color_str}': {e}. Using default black.")
-        dark = (0, 0, 0)  # Default black
-
-    try:
-        light_qcolor = QColor(light_color_str)
-        if not light_qcolor.isValid():
-            print(f"Warning: Invalid light color string '{light_color_str}'. Using default white.")
-            light_qcolor = QColor("white")
-        light = (light_qcolor.red(), light_qcolor.green(), light_qcolor.blue())
-    except Exception as e:
-        print(f"Error parsing light color '{light_color_str}': {e}. Using default white.")
-        light = (255, 255, 255)  # Default white
-
-    img = QImage(width * square_size, height * square_size, QImage.Format_RGB888)
-    for y in range(height):
-        for x in range(width):
-            # Ensure matrix[y][x] is not None for coloring
-            # If a cell is None (not yet filled in during a step), default to light color
-            cell_value = matrix[y][x] if matrix[y][x] is not None else 0
-            color = dark if cell_value == 1 else light
-            for dy in range(square_size):
-                for dx in range(square_size):
-                    img.setPixel(x * square_size + dx, y * square_size + dy, QColor(*color).rgb())
-
-    return QPixmap.fromImage(img)
-
-
-class SettingsDialog(QDialog):
-    def __init__(self):
-        super().__init__()
-        self.setWindowTitle("QR Settings")
-        layout = QVBoxLayout()
-
-        # Two QLineEdit for custom color input
-        self.dark_color_input = QLineEdit()
-        self.dark_color_input.setPlaceholderText("e.g., 'black', '#000000', 'rgb(0,0,0)'")
-        layout.addWidget(QLabel("Dark Module Color:"))
-        layout.addWidget(self.dark_color_input)
-
-        self.light_color_input = QLineEdit()
-        self.light_color_input.setPlaceholderText("e.g., 'white', '#FFFFFF', 'rgb(255,255,255)'")
-        layout.addWidget(QLabel("Light Module Color:"))
-        layout.addWidget(self.light_color_input)
-
-        # Removed module shape options
-        # self.shape_combo = QComboBox()
-        # self.shape_combo.addItems(["Squares", "Circles"])  # Not implemented visually yet
-        # layout.addWidget(QLabel("Module Shape:"))
-        # layout.addWidget(self.shape_combo)
-
-        self.slideshow_checkbox = QCheckBox("Enable Step-by-Step Slideshow")
-        layout.addWidget(self.slideshow_checkbox)
-
-        self.ok_button = QPushButton("OK")
-        self.ok_button.clicked.connect(self.accept)
-        layout.addWidget(self.ok_button)
-
-        self.setLayout(layout)
-
-
-class SlideshowOverviewDialog(QDialog):
-    def __init__(self, steps_data, final_matrix, dark_color, light_color):
-        super().__init__()
-        self.setWindowTitle("QR Code Generation Steps")
-        self.setMinimumSize(1200, 750)  # Increased minimum size for better display
-
-        main_layout = QVBoxLayout()
-
-        # Horizontal scroll area for the steps
-        scroll_area = QScrollArea()
-        scroll_area.setWidgetResizable(True)
-
-        content_widget = QWidget()
-        horizontal_layout = QHBoxLayout(content_widget)
-        horizontal_layout.setAlignment(Qt.AlignLeft | Qt.AlignTop)  # Align content to top-left
-
-        for step in steps_data:
-            step_matrix = step["matrix"]
-            step_title = step["title"]
-
-            # Create a vertical layout for each step (image + label)
-            step_v_layout = QVBoxLayout()
-            step_v_layout.setAlignment(Qt.AlignCenter)
-
-            # Create QLabel for the image
-            # Increased square_size and scaled dimensions for better visibility and to prevent cropping
-            pixmap = matrix_to_colored_qpixmap(step_matrix, square_size=6, dark_color_str=dark_color,
-                                               light_color_str=light_color)
-            image_label = QLabel()
-            image_label.setPixmap(pixmap.scaled(200, 200, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-            step_v_layout.addWidget(image_label)
-
-            # Create QLabel for the title
-            title_label = QLabel(step_title)
-            title_label.setAlignment(Qt.AlignCenter)
-            title_label.setWordWrap(True)  # Allow text to wrap
-            step_v_layout.addWidget(title_label)
-
-            horizontal_layout.addLayout(step_v_layout)
-
-        scroll_area.setWidget(content_widget)
-        main_layout.addWidget(scroll_area)
-
-        # Add a separator line
-        separator = QLabel()
-        separator.setFrameShape(QLabel.HLine)
-        separator.setFrameShadow(QLabel.Sunken)
-        main_layout.addWidget(separator)
-
-        # Display the final outcome underneath, slightly bigger
-        final_label_layout = QVBoxLayout()
-        final_label_layout.setAlignment(Qt.AlignCenter)
-
-        final_title_label = QLabel("Final QR Code")
-        final_title_label.setAlignment(Qt.AlignCenter)
-        final_title_label.setStyleSheet("font-weight: bold; font-size: 16px;")
-        final_label_layout.addWidget(final_title_label)
-
-        final_pixmap = matrix_to_colored_qpixmap(final_matrix, square_size=8, dark_color_str=dark_color,
-                                                 light_color_str=light_color)  # Larger square_size
-        final_image_label = QLabel()
-        final_image_label.setPixmap(
-            final_pixmap.scaled(300, 300, Qt.KeepAspectRatio, Qt.SmoothTransformation))  # Larger scaled size
-        final_label_layout.addWidget(final_image_label)
-
-        main_layout.addLayout(final_label_layout)
-
-        self.setLayout(main_layout)
 
 
 class FullQRApp(QRApp):
@@ -183,22 +42,22 @@ class FullQRApp(QRApp):
         self.layout.insertWidget(3, self.settings_button)  # Insert after warning_label
 
         self.settings = {
-            "dark_color": "black",
-            "light_color": "white",
+            "foreground_color": "black",  # Renamed from dark_color
+            "background_color": "white",  # Renamed from light_color
             "slideshow": False
         }
 
     def open_settings(self):
         dialog = SettingsDialog()
         # Set initial values in settings dialog based on current settings
-        dialog.dark_color_input.setText(self.settings["dark_color"])
-        dialog.light_color_input.setText(self.settings["light_color"])
+        dialog.foreground_color_input.setText(self.settings["foreground_color"])  # Updated variable name
+        dialog.background_color_input.setText(self.settings["background_color"])  # Updated variable name
         dialog.slideshow_checkbox.setChecked(self.settings["slideshow"])
 
         if dialog.exec_():
             self.settings = {
-                "dark_color": dialog.dark_color_input.text(),
-                "light_color": dialog.light_color_input.text(),
+                "foreground_color": dialog.foreground_color_input.text(),  # Updated variable name
+                "background_color": dialog.background_color_input.text(),  # Updated variable name
                 "slideshow": dialog.slideshow_checkbox.isChecked()
             }
 
@@ -255,8 +114,8 @@ class FullQRApp(QRApp):
     def show_qr(self, matrix):
         pixmap = matrix_to_colored_qpixmap(
             matrix, square_size=6,
-            dark_color_str=self.settings["dark_color"],
-            light_color_str=self.settings["light_color"]
+            foreground_color_str=self.settings["foreground_color"],  # Updated variable name
+            background_color_str=self.settings["background_color"]  # Updated variable name
         )
         dialog = QRCodeDialog(pixmap)
         dialog.exec_()
@@ -276,31 +135,65 @@ class FullQRApp(QRApp):
         protected_areas = set()
 
         # Step 2: Add Finder Patterns
-        working_matrix, protected_areas = add_finder_pattern(working_matrix, 0, 0, protected_areas)
-        working_matrix, protected_areas = add_finder_pattern(working_matrix, 0, matrix_dimension - 7, protected_areas)
-        working_matrix, protected_areas = add_finder_pattern(working_matrix, matrix_dimension - 7, 0, protected_areas)
-        steps.append({"title": "Step 2: Finder Patterns", "matrix": [row[:] for row in working_matrix]})
+        working_matrix_step2, protected_areas_step2 = add_finder_pattern([row[:] for row in working_matrix], 0, 0,
+                                                                         set(protected_areas))
+        working_matrix_step2, protected_areas_step2 = add_finder_pattern(working_matrix_step2, 0, matrix_dimension - 7,
+                                                                         protected_areas_step2)
+        working_matrix_step2, protected_areas_step2 = add_finder_pattern(working_matrix_step2, matrix_dimension - 7, 0,
+                                                                         protected_areas_step2)
+        steps.append({"title": "Step 2: Finder Patterns", "matrix": working_matrix_step2})
+        working_matrix = working_matrix_step2  # Update working_matrix
+        protected_areas = protected_areas_step2  # Update protected_areas
 
         # Step 3: Add Separators
-        working_matrix, protected_areas = add_separators(working_matrix, protected_areas)
-        steps.append({"title": "Step 3: Separators", "matrix": [row[:] for row in working_matrix]})
+        # Capture protected areas *before* adding separators to identify *only* separators
+        protected_areas_before_separators = set(protected_areas)
+        working_matrix_step3, protected_areas_step3 = add_separators([row[:] for row in working_matrix],
+                                                                     set(protected_areas))
+
+        # Identify newly added separator cells
+        separator_cells = protected_areas_step3 - protected_areas_before_separators
+        highlight_map_step3 = {cell: 'blue' for cell in separator_cells}  # Highlight separators in blue
+        steps.append({"title": "Step 3: Separators (Highlighted)", "matrix": working_matrix_step3,
+                      "highlight_map": highlight_map_step3})
+        working_matrix = working_matrix_step3
+        protected_areas = protected_areas_step3
 
         # Step 4: Add Timing Patterns
-        working_matrix, protected_areas = add_timing_patterns(working_matrix, protected_areas)
-        steps.append({"title": "Step 4: Timing Patterns", "matrix": [row[:] for row in working_matrix]})
+        working_matrix_step4, protected_areas_step4 = add_timing_patterns([row[:] for row in working_matrix],
+                                                                          set(protected_areas))
+        steps.append({"title": "Step 4: Timing Patterns", "matrix": working_matrix_step4})
+        working_matrix = working_matrix_step4
+        protected_areas = protected_areas_step4
 
         # Step 5: Add Dark Module
-        working_matrix, protected_areas = add_dark_module(working_matrix, current_version, protected_areas)
-        steps.append({"title": "Step 5: Dark Module", "matrix": [row[:] for row in working_matrix]})
+        working_matrix_step5, protected_areas_step5 = add_dark_module([row[:] for row in working_matrix],
+                                                                      current_version, set(protected_areas))
+        steps.append({"title": "Step 5: Dark Module", "matrix": working_matrix_step5})
+        working_matrix = working_matrix_step5
+        protected_areas = protected_areas_step5
 
         # Step 6: Add Reserved Areas
-        working_matrix, protected_areas = add_reserved_areas(working_matrix, protected_areas)
-        steps.append({"title": "Step 6: Reserved Areas", "matrix": [row[:] for row in working_matrix]})
+        # Capture protected areas *before* adding reserved areas to identify *only* reserved areas
+        protected_areas_before_reserved = set(protected_areas)
+        working_matrix_step6, protected_areas_step6 = add_reserved_areas([row[:] for row in working_matrix],
+                                                                         set(protected_areas))
+
+        # Identify newly added reserved cells
+        reserved_cells = protected_areas_step6 - protected_areas_before_reserved
+        highlight_map_step6 = {cell: 'orange' for cell in reserved_cells}  # Highlight reserved areas in orange
+        steps.append({"title": "Step 6: Reserved Areas (Highlighted)", "matrix": working_matrix_step6,
+                      "highlight_map": highlight_map_step6})
+        working_matrix = working_matrix_step6
+        protected_areas = protected_areas_step6
 
         # Step 7: Add Alignment Pattern (if version >= 2)
         if current_version >= 2:
-            working_matrix, protected_areas = add_alignment_pattern(working_matrix, protected_areas)
-            steps.append({"title": "Step 7: Alignment Pattern", "matrix": [row[:] for row in working_matrix]})
+            working_matrix_step7, protected_areas_step7 = add_alignment_pattern([row[:] for row in working_matrix],
+                                                                                set(protected_areas))
+            steps.append({"title": "Step 7: Alignment Pattern", "matrix": working_matrix_step7})
+            working_matrix = working_matrix_step7
+            protected_areas = protected_areas_step7
         else:
             # If not version 2+, still add a placeholder step for consistency
             steps.append(
@@ -330,8 +223,8 @@ class FullQRApp(QRApp):
         # Display all steps in the new overview dialog
         overview_dialog = SlideshowOverviewDialog(
             steps, final_matrix,
-            dark_color=self.settings["dark_color"],
-            light_color=self.settings["light_color"]
+            foreground_color=self.settings["foreground_color"],
+            background_color=self.settings["background_color"]
         )
         overview_dialog.exec_()
 
