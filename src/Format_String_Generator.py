@@ -37,7 +37,7 @@ def format_str_generator(ecl, maskNo):
         print("x: ", x)
         if fifteenBitStr[x] == "1":
             for y in range(len(generatorPolynomial)):
-                fifteenBitStr[x+y] = str(int(fifteenBitStr[x+y] != generatorPolynomial[y]))
+                fifteenBitStr[x+y] ^= generatorPolynomial[y]
 
     remainder = ''.join(fifteenBitStr[-10:]).zfill(10)
 
