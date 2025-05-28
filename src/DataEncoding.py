@@ -33,9 +33,11 @@ class Encoder:
         }
         self.version: int = 1 #set by default to version 1
 
+    # Private method to get the current version, just in case
     def _getVersion(self) -> int:
         return self.version
 
+    # Public method to detect the version based on the data length
     def versionDetection(self, data: str) -> int:
         byte_length = len(data.encode('iso-8859-1'))
         if byte_length <= self.capacities[1]:

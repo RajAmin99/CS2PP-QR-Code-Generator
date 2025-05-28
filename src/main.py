@@ -1,4 +1,7 @@
-# main.py
+#!python3
+"""
+main.py
+"""
 
 import sys
 from PyQt5.QtWidgets import QApplication, QMessageBox
@@ -6,6 +9,7 @@ from display import QRApp, matrix_to_qpixmap, QRCodeDialog
 from ECC import ErrorCorrectionEngine
 from MatrixBuilder import build_matrix
 import DataEncoding
+from Format_String_Generator import *
 
 
 Encoder = DataEncoding.Encoder()
@@ -51,17 +55,25 @@ class FullQRApp(QRApp):
             data_bytes = Encoder.encode_data(text)
 
             print(f"Data Bytes: {data_bytes}\n\n")
+
+
             # 2. attach ECC codewords
             blocks = ecc_engine.generate_ecc(data_bytes)
 
             print(f"Blocks: {blocks}\n\n")
+
             # 3. build the 2D matrix
             matrix, protected_areas = build_matrix(blocks)
             mask_result = ecc_engine.evaluate_masks(matrix, protected_areas)
             print(f"Mask Result: {mask_result}\n\n")
             print(f"Matrix: {matrix}\n\n")
+
             matrix = mask_result["masked_matrix"]
             print(f"Masked Matrix: {matrix}\n\n")
+
+            generatorStr = format_str_generator(ecl=blocks["ecc_level"], maskNo=mask_result["best_mask"])
+            addFormatStr(matrix, generatorStr)
+
 
             # 4. convert to a QPixmap and pop up the dialog
             pixmap = matrix_to_qpixmap(matrix, square_size=6)

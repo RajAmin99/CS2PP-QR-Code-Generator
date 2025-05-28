@@ -132,7 +132,11 @@ matrix = [[1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 
 
 generatorStr = format_str_generator(ecl="M", maskNo=0)
 
-print("gen str: ", generatorStr)
-print("matrix:")
-print_matrix(addFormatStr(matrix, generatorStr))
-print(generatorStr)
+if __name__ == "__main__":
+
+    generatorStr = format_str_generator(ecl="M", maskNo=4)
+
+    print("gen str: ", generatorStr)
+    print("matrix:")
+    print_matrix(addFormatStr(matrix, generatorStr))
+    print(generatorStr)
