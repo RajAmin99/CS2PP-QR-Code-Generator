@@ -26,7 +26,7 @@ Repository created by Raj 08/04/25
 - reserved space and masking refinements
 
 **28/05/25:** Alex, Noah, Raj, Juliusz - in person meeting
-- df
+- incorporating refinements and working qr code development
 
 **29/05/25:** Alex, Noah, Raj, Juliusz - in person meeting
 - dfg
