@@ -19,8 +19,9 @@ def format_str_generator(ecl, maskNo):
 
     fiveBitStr = eclBits + maskBits
     print("fiveBitStr: ", fiveBitStr)
-    fifteenBitStr = fiveBitStr + "0000000000"
 
+
+    fifteenBitStr = fiveBitStr + "0000000000"
     print("15str: ", fifteenBitStr)
 
     fifteenBitStr = fifteenBitStr[fifteenBitStr.find("1"):]
@@ -30,48 +31,20 @@ def format_str_generator(ecl, maskNo):
     generatorPolynomial = "10100110111"
 
     result = "111111111111111"
-    generatorPolynomialPadded = generatorPolynomial
 
-    while len(result) > 11:
-        print(len(result))
+    for x in range(len(fiveBitStr)):
+        if fifteenBitStr[x] == "1":
+            for y in range(len(generatorPolynomial)):
+                fifteenBitStr[x+y] = str(int(fifteenBitStr[x+y] != generatorPolynomial[y]))
 
-        for x in range(len(fifteenBitStr) - len(generatorPolynomial)):
-            print(x, generatorPolynomial)
-            generatorPolynomialPadded = generatorPolynomialPadded + "0"
+    remainder = ''.join(fifteenBitStr[-10:]).zfill(10)
 
-            print("generatorPolynomialPadded: ", generatorPolynomialPadded)
-        print("fiteenBitStr: ", fifteenBitStr)
+    raw_result = fiveBitStr + remainder
 
-        result = int(generatorPolynomialPadded,2) ^ int(fifteenBitStr,2)
-        result = '{0:b}'.format(result)
+    format_mask = "101010000010010"
+    final_result = ''.join(['1' if raw_result[i] != format_mask[i] else '0' for i in range(15)])
 
-        result = result[result.find("1"):]
-
-        print("result: ", result)
-
-    result = int(generatorPolynomial,2) ^ int(result,2)
-    result = '{0:b}'.format(result)
-
-    print("result: ", result)
-
-    if len(str(result)) < 10:
-        print("hit: " + str(result))
-        for x in range(10 - len(str(result))):
-            result = "0" + str(result)
-
-    print("result: ", result)
-    print("fiveBitStr: ", fiveBitStr)
-
-    finalResult = fiveBitStr + result
-
-    print("finalResult: ", finalResult)
-
-    finalResult = int(finalResult, 2) ^ int("101010000010010",2)
-    finalResult = '{0:b}'.format(finalResult)
-
-    print("finalResult 2: ", finalResult)
-
-    return finalResult
+    return final_result
 
 def addFormatStr(matrix, formatString):
     print("formatString: ", len(formatString))
