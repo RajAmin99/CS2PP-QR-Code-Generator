@@ -1,3 +1,9 @@
+"""
+MatrixBuilder.py
+
+This module builds the QR code matrix based on the encoded data and error correction codewords.
+"""
+
 def print_matrix(matrix):
     for row in matrix:
         print(' '.join('█' if cell else ' ' if cell == 0 else '?' for cell in row))
