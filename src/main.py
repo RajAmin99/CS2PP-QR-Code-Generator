@@ -42,22 +42,22 @@ class FullQRApp(QRApp):
         self.layout.insertWidget(3, self.settings_button)  # Insert after warning_label
 
         self.settings = {
-            "foreground_color": "black",  # Renamed from dark_color
-            "background_color": "white",  # Renamed from light_color
+            "foreground_colour": "black",  # Renamed from foreground_color
+            "background_colour": "white",  # Renamed from background_color
             "slideshow": False
         }
 
     def open_settings(self):
         dialog = SettingsDialog()
         # Set initial values in settings dialog based on current settings
-        dialog.foreground_color_input.setText(self.settings["foreground_color"])  # Updated variable name
-        dialog.background_color_input.setText(self.settings["background_color"])  # Updated variable name
+        dialog.foreground_colour_input.setText(self.settings["foreground_colour"])  # Updated variable name
+        dialog.background_colour_input.setText(self.settings["background_colour"])  # Updated variable name
         dialog.slideshow_checkbox.setChecked(self.settings["slideshow"])
 
         if dialog.exec_():
             self.settings = {
-                "foreground_color": dialog.foreground_color_input.text(),  # Updated variable name
-                "background_color": dialog.background_color_input.text(),  # Updated variable name
+                "foreground_colour": dialog.foreground_colour_input.text(),  # Updated variable name
+                "background_colour": dialog.background_colour_input.text(),  # Updated variable name
                 "slideshow": dialog.slideshow_checkbox.isChecked()
             }
 
@@ -114,8 +114,8 @@ class FullQRApp(QRApp):
     def show_qr(self, matrix):
         pixmap = matrix_to_colored_qpixmap(
             matrix, square_size=6,
-            foreground_color_str=self.settings["foreground_color"],  # Updated variable name
-            background_color_str=self.settings["background_color"]  # Updated variable name
+            foreground_colour_str=self.settings["foreground_colour"],  # Updated variable name
+            background_colour_str=self.settings["background_colour"]  # Updated variable name
         )
         dialog = QRCodeDialog(pixmap)
         dialog.exec_()
@@ -223,8 +223,8 @@ class FullQRApp(QRApp):
         # Display all steps in the new overview dialog
         overview_dialog = SlideshowOverviewDialog(
             steps, final_matrix,
-            foreground_color=self.settings["foreground_color"],
-            background_color=self.settings["background_color"]
+            foreground_colour=self.settings["foreground_colour"],
+            background_colour=self.settings["background_colour"]
         )
         overview_dialog.exec_()
 
