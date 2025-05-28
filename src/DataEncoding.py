@@ -15,7 +15,9 @@ def _int_to_bits(value: int, length: int) -> List[int]:
 
 
 def _bits_to_codewords(bits: List[int]) -> List[int]:
-    """Split bit-list into 8-bit integers."""
+    """
+    Split bit-list into 8-bit integers.
+    """
     return [
         sum(bit << (7 - idx) for idx, bit in enumerate(bits[i:i + 8]))
         for i in range(0, len(bits), 8)
@@ -25,22 +27,22 @@ def _bits_to_codewords(bits: List[int]) -> List[int]:
 class Encoder:
     def __init__(self):
         # Capacities of Bytes before padding
-        self._capacities = {
+        self.capacities = {
         1: 19, # Version 1
         2: 34 # Version 2
         }
-        self.version: int = 1
+        self.version: int = 1 #set by default to version 1
 
     def _getVersion(self) -> int:
         return self.version
 
-    def versionDetection(self, data: str):
+    def versionDetection(self, data: str) -> int:
         byte_length = len(data.encode('iso-8859-1'))
-        if byte_length <= self._capacities[1]:
+        if byte_length <= self.capacities[1]:
             self.version = 1
             print(f"version: {self.version}\nstring: {data}\nstring length: {len(data)}\nbyte length: {byte_length}\n")
             return 1
-        elif byte_length <= self._capacities[2]:
+        elif byte_length <= self.capacities[2]:
             self.version = 2
             print(f"version: {self.version}\nstring: {data}\nstring length: {len(data)}\nbyte length: {byte_length}\n")
             return 2
@@ -54,7 +56,7 @@ class Encoder:
           b) zero-bit pad to align to byte boundary
           c) pad codewords 0xEC, 0x11 alternating until capacity filled
         """
-        max_bits = self._capacities[version] * 8
+        max_bits = self.capacities[version] * 8
 
         # a) terminator
         terminator_len = min(4, max_bits - len(bits))
@@ -77,7 +79,7 @@ class Encoder:
 
         return bits
 
-    def encode_data(self, data: str):
+    def encode_data(self, data: str) -> List[int]:
         version = self.versionDetection(data)
         byte_vals = _str_to_bytes(data)
 
