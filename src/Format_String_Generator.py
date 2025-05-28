@@ -33,13 +33,16 @@ def format_str_generator(ecl, maskNo):
 
     result = "111111111111111"
 
+    fifteenBitStr = list(map(int, list(fiveBitStr + "0000000000")))
+    generatorPolynomial = list(map(int, list(generatorPolynomial)))
+
     for x in range(len(fiveBitStr)):
         print("x: ", x)
         if fifteenBitStr[x] == "1":
             for y in range(len(generatorPolynomial)):
                 fifteenBitStr[x+y] ^= generatorPolynomial[y]
 
-    remainder = ''.join(fifteenBitStr[-10:]).zfill(10)
+    remainder = ''.join(map(str, fifteenBitStr[-10:])).zfill(10)
 
     raw_result = fiveBitStr + remainder
 
