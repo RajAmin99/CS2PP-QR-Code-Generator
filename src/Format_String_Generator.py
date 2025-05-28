@@ -1,6 +1,10 @@
+# Updated File: Format_String_Generator.py
+# Reason: Rewriting addFormatStr for accurate placement of format bits.
+
 def print_matrix(matrix):
     for row in matrix:
         print(row)
+
 
 def format_str_generator(ecl, maskNo):
     if ecl == "L":
@@ -30,103 +34,90 @@ def format_str_generator(ecl, maskNo):
     raw_result = [int(b) for b in fiveBitStr] + remainder
 
     # Format mask
-    format_mask = [int(b) for b in "101010000010010"]
-    final_result = ''.join(
-        str(raw_result[i] ^ format_mask[i]) for i in range(15)
-    )
+    format_mask_bits = [int(b) for b in "101010000010010"]
+    final_result_bits = [raw_result[i] ^ format_mask_bits[i] for i in range(15)]
 
-    return final_result
+    return ''.join(map(str, final_result_bits))
 
 
 def addFormatStr(matrix, formatString):
-    print("formatString: ", len(formatString))
-    for x in range(len(formatString)):
-        print("x: ", x)
-        if x == 0:
-            print("formatString: ", formatString[x])
-            matrix[8][0] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 1:
-            print("formatString: ", formatString[x])
-            matrix[8][1] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 2:
-            matrix[8][2] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 3:
-            matrix[8][3] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 4:
-            matrix[8][4] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 5:
-            matrix[8][5] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 6:
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 7:
-            matrix[8][7] = int(formatString[x-1])
-            matrix[8][len(matrix)-8] = int(formatString[x])
-        elif x == 8:
-            matrix[8][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-7] = int(formatString[x])
-        elif x == 9:
-            matrix[7][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-6] = int(formatString[x])
-        elif x == 10:
-            matrix[5][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-5] = int(formatString[x])
-        elif x == 11:
-            matrix[4][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-4] = int(formatString[x])
-        elif x == 12:
-            matrix[3][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-3] = int(formatString[x])
-        elif x == 13:
-            matrix[2][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-2] = int(formatString[x])
-        elif x == 14:
-            matrix[1][8] = int(formatString[x-1])
-            matrix[0][8] = int(formatString[x])
-            matrix[8][len(matrix)-1] = int(formatString[x])
+    N = len(matrix)
+    fs_bits = [int(b) for b in formatString]
 
+    # Standard positions for the 15 format bits
+    # Primary group (around top-left finder and along top/left edges)
+    primary_coords = [
+        (8, 0), (8, 1), (8, 2), (8, 3), (8, 4), (8, 5), (8, 7), (8, 8),
+        (7, 8), (5, 8), (4, 8), (3, 8), (2, 8), (1, 8), (0, 8)
+    ]
+
+    # Copied group (mirrored positions)
+    copied_coords = [
+        (N - 1, 8), (N - 2, 8), (N - 3, 8), (N - 4, 8), (N - 5, 8), (N - 6, 8), (N - 7, 8),
+        (N - 8, 8),  # This is FS[7] copy
+        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1)  # FS[8] to FS[14] copies
+    ]
+
+    # Quick check for standard placement diagram for FS[7] and FS[8] copy.
+    # FS[7] copy is (N-8,8). This is standard.
+    # FS[8] copy is (8,N-7). This is standard.
+
+    # Re-align copied_coords based on FS bit index
+    # FS[0] to FS[6] vertical at bottom left area
+    # FS[7] corner bit
+    # FS[8] to FS[14] horizontal at top right area
+
+    # Corrected standard copied_coords mapping directly to fs_bits index:
+    # FS[0] -> (N-1,8) ... FS[6] -> (N-7,8)
+    # FS[7] -> (N-8,8)
+    # FS[8] -> (8,N-7) ... FS[14] -> (8,N-1)
+
+    copied_coords_final = [
+        (N - 1, 8), (N - 2, 8), (N - 3, 8), (N - 4, 8), (N - 5, 8), (N - 6, 8), (N - 7, 8),  # FS[0] - FS[6]
+        (N - 8, 8),  # FS[7]
+        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1)  # FS[8] - FS[14]
+    ]
+
+    for i in range(15):
+        bit_to_place = fs_bits[i]
+
+        # Place in primary position
+        r1, c1 = primary_coords[i]
+        matrix[r1][c1] = bit_to_place
+
+        # Place in copied position
+        r2, c2 = copied_coords_final[i]
+        matrix[r2][c2] = bit_to_place
+
+    # The dark module at (8, N-8) for Version 7+ is for Version Info, not Format Info.
+    # For V1/V2, format info is placed as above.
+    # There is also a fixed '1' bit for format information area at (8,N-8) for V1-6 if Version info is not used.
+    # This is often referred to as the "dark module" of format information.
+    # However, the format_str_generator already XORs with the mask "101010000010010",
+    # and the primary_coords[7] is (8,8), copied_coords_final[7] is (N-8,8).
+    # The bit placed at (N-8,8) is fs_bits[7].
+    # The fixed dark module is matrix[4*version+9][8] added by add_dark_module.
+    # The format string placement is distinct.
+    # The position matrix[8][N-8] (for N=21, (8,13); N=25, (8,17)) is indeed FS[7]'s copy.
 
     return matrix
 
-matrix = [[1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1],
-[1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1],
-[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-[0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1],
-[1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0],
-[1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0],
-[0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-[0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1],
-[1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0],
-[1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0],
-[0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0],
-[0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0],
-[1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0],
-[1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
-]
 
-generatorStr = format_str_generator(ecl="M", maskNo=0)
-
+# Example usage (remains for testing if run directly)
 if __name__ == "__main__":
+    matrix_v1_empty = [[None for _ in range(21)] for _ in range(21)]
+    matrix_v2_empty = [[None for _ in range(25)] for _ in range(25)]
 
-    generatorStr = format_str_generator(ecl="M", maskNo=4)
+    # Test V1
+    print("Test V1 (L, Mask 0)")
+    fs_v1 = format_str_generator(ecl="L", maskNo=0)  # Example
+    print("V1 Format String:", fs_v1)
+    matrix_v1_with_fs = addFormatStr(matrix_v1_empty, fs_v1)
+    # print_matrix(matrix_v1_with_fs)
 
-    print("gen str: ", generatorStr)
-    print("matrix:")
-    print_matrix(addFormatStr(matrix, generatorStr))
-    print(generatorStr)
+    # Test V2
+    print("\nTest V2 (M, Mask 4)")
+    fs_v2 = format_str_generator(ecl="M", maskNo=4)
+    print("V2 Format String:", fs_v2)
+    matrix_v2_with_fs = addFormatStr(matrix_v2_empty, fs_v2)
+    # print_matrix(matrix_v2_with_fs)
