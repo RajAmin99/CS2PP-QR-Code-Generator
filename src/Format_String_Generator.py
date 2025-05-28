@@ -3,7 +3,6 @@ def print_matrix(matrix):
         print(row)
 
 def format_str_generator(ecl, maskNo):
-    eclBits = 00
     if ecl == "L":
         eclBits = "01"
     elif ecl == "M":
@@ -12,41 +11,32 @@ def format_str_generator(ecl, maskNo):
         eclBits = "11"
     elif ecl == "H":
         eclBits = "10"
-    print("eclBits: ", eclBits)
+    else:
+        raise ValueError("Invalid error correction level.")
 
     maskBits = bin(maskNo)[2:].zfill(3)
-    print("mskbits: ", maskBits)
-
     fiveBitStr = eclBits + maskBits
-    print("fiveBitStr: ", fiveBitStr)
+    # Convert to list of integers
+    fifteenBitStr = [int(b) for b in fiveBitStr + "0000000000"]
+    generatorPolynomial = [int(b) for b in "10100110111"]
 
+    for i in range(len(fiveBitStr)):
+        if fifteenBitStr[i] == 1:
+            for j in range(len(generatorPolynomial)):
+                fifteenBitStr[i + j] ^= generatorPolynomial[j]
 
-    fifteenBitStr = fiveBitStr + "0000000000"
-    print("15str: ", fifteenBitStr)
+    # Get remainder bits
+    remainder = fifteenBitStr[-10:]
+    raw_result = [int(b) for b in fiveBitStr] + remainder
 
-    if fifteenBitStr.find("1") != -1:
-        fifteenBitStr = fifteenBitStr[fifteenBitStr.find("1"):]
-
-    print("fifteenBitStr: ", fifteenBitStr)
-
-    generatorPolynomial = "10100110111"
-
-    result = "111111111111111"
-
-    for x in range(len(fiveBitStr)):
-        print("x: ", x)
-        if fifteenBitStr[x] == "1":
-            for y in range(len(generatorPolynomial)):
-                fifteenBitStr[x+y] ^= generatorPolynomial[y]
-
-    remainder = ''.join(fifteenBitStr[-10:]).zfill(10)
-
-    raw_result = fiveBitStr + remainder
-
-    format_mask = "101010000010010"
-    final_result = ''.join(['1' if raw_result[i] != format_mask[i] else '0' for i in range(15)])
+    # Format mask
+    format_mask = [int(b) for b in "101010000010010"]
+    final_result = ''.join(
+        str(raw_result[i] ^ format_mask[i]) for i in range(15)
+    )
 
     return final_result
+
 
 def addFormatStr(matrix, formatString):
     print("formatString: ", len(formatString))
