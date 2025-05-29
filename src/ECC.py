@@ -12,7 +12,7 @@ class ErrorCorrectionEngine:
         # error correction configuration for each version
         self.ecc_config = {
             1: {"ecc_level": "L", "nsym": 7},  # 7 error correction codewords for V1
-            2: {"ecc_level": "L", "nsym": 10}  # 10 error correction codewords for V2 (Changed from M to L)
+            2: {"ecc_level": "L", "nsym": 10}  # 10 error correction codewords for V2
         }
 
         # QR code standard mask patterns
