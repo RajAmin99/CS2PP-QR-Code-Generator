@@ -2,8 +2,11 @@ def print_matrix(matrix):
     for row in matrix:
         print(row)
 
+# Function to generate the format string to fill the reserve areas
+# parse the error correction level and mask number
 def format_str_generator(ecl, maskNo):
-    eclBits = 00
+
+    # determine error correction level bits from the error correction level
     if ecl == "L":
         eclBits = "01"
     elif ecl == "M":
@@ -12,134 +15,92 @@ def format_str_generator(ecl, maskNo):
         eclBits = "11"
     elif ecl == "H":
         eclBits = "10"
-    print("eclBits: ", eclBits)
+    else:
+        # raise error for invalid inputs
+        raise ValueError("Invalid error correction level.")
 
+    # determine 3 binary digits from the mask number
     maskBits = bin(maskNo)[2:].zfill(3)
-    print("mskbits: ", maskBits)
 
+    # append binary strings
     fiveBitStr = eclBits + maskBits
-    print("fiveBitStr: ", fiveBitStr)
 
+    # Get list of integers
+    fifteenBitStr = [int(b) for b in fiveBitStr + "0000000000"]
+    generatorPolynomial = [int(b) for b in "10100110111"]
 
-    fifteenBitStr = fiveBitStr + "0000000000"
-    print("15str: ", fifteenBitStr)
+    # Loop through binary string and XOR operation 
+    for i in range(len(fiveBitStr)):
+        if fifteenBitStr[i] == 1:
+            for j in range(len(generatorPolynomial)):
+                fifteenBitStr[i + j] ^= generatorPolynomial[j]
 
-    if fifteenBitStr.find("1") != -1:
-        fifteenBitStr = fifteenBitStr[fifteenBitStr.find("1"):]
+    # Get remainder bits
+    remainder = fifteenBitStr[-10:]
+    raw_result = [int(b) for b in fiveBitStr] + remainder
 
-    print("fifteenBitStr: ", fifteenBitStr)
+    # Format mask
+    format_mask_bits = [int(b) for b in "101010000010010"]
+    final_result_bits = [raw_result[i] ^ format_mask_bits[i] for i in range(15)]
 
-    generatorPolynomial = "10100110111"
+    return ''.join(map(str, final_result_bits))
 
-    result = "111111111111111"
-
-    fifteenBitStr = list(map(int, list(fiveBitStr + "0000000000")))
-    generatorPolynomial = list(map(int, list(generatorPolynomial)))
-
-    for x in range(len(fiveBitStr)):
-        print("x: ", x)
-        if fifteenBitStr[x] == "1":
-            for y in range(len(generatorPolynomial)):
-                fifteenBitStr[x+y] ^= generatorPolynomial[y]
-
-    remainder = ''.join(map(str, fifteenBitStr[-10:])).zfill(10)
-
-    raw_result = fiveBitStr + remainder
-
-    format_mask = "101010000010010"
-    final_result = ''.join(['1' if raw_result[i] != format_mask[i] else '0' for i in range(15)])
-
-    return final_result
-
+# Function to apply the format string into the matrix
+# parse a matrix and the format string
 def addFormatStr(matrix, formatString):
-    print("formatString: ", len(formatString))
-    for x in range(len(formatString)):
-        print("x: ", x)
-        if x == 0:
-            print("formatString: ", formatString[x])
-            matrix[8][0] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 1:
-            print("formatString: ", formatString[x])
-            matrix[8][1] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 2:
-            matrix[8][2] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 3:
-            matrix[8][3] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 4:
-            matrix[8][4] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 5:
-            matrix[8][5] = int(formatString[x])
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 6:
-            matrix[len(matrix)-(x+1)][8] = int(formatString[x])
-        elif x == 7:
-            matrix[8][7] = int(formatString[x-1])
-            matrix[8][len(matrix)-8] = int(formatString[x])
-        elif x == 8:
-            matrix[8][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-7] = int(formatString[x])
-        elif x == 9:
-            matrix[7][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-6] = int(formatString[x])
-        elif x == 10:
-            matrix[5][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-5] = int(formatString[x])
-        elif x == 11:
-            matrix[4][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-4] = int(formatString[x])
-        elif x == 12:
-            matrix[3][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-3] = int(formatString[x])
-        elif x == 13:
-            matrix[2][8] = int(formatString[x-1])
-            matrix[8][len(matrix)-2] = int(formatString[x])
-        elif x == 14:
-            matrix[1][8] = int(formatString[x-1])
-            matrix[0][8] = int(formatString[x])
-            matrix[8][len(matrix)-1] = int(formatString[x])
+    N = len(matrix)
+    fs_bits = [int(b) for b in formatString]
 
+    # Standard positions for the 15 format bits
+    # Primary group (around top-left finder and along top/left edges)
+    primary_coords = [
+        (8, 0), (8, 1), (8, 2), (8, 3), (8, 4), (8, 5), (8, 7), (8, 8),
+        (7, 8), (5, 8), (4, 8), (3, 8), (2, 8), (1, 8), (0, 8)
+    ]
+
+    # Copied group (mirrored positions)
+    copied_coords = [
+        (N - 1, 8), (N - 2, 8), (N - 3, 8), (N - 4, 8), (N - 5, 8), (N - 6, 8), (N - 7, 8),
+        (N - 8, 8),  # This is a copy of 7
+        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1) 
+    ]
+
+    # Corrected standard copied_coords mapping directly to fs_bits index:
+    copied_coords_final = [
+        (N - 1, 8), (N - 2, 8), (N - 3, 8), (N - 4, 8), (N - 5, 8), (N - 6, 8), (N - 7, 8), 
+        (N - 8, 8),  # FS[7]
+        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1) 
+    ]
+
+    for i in range(15):
+        bit_to_place = fs_bits[i]
+
+        # Place in primary position
+        r1, c1 = primary_coords[i]
+        matrix[r1][c1] = bit_to_place
+
+        # Place in copied position
+        r2, c2 = copied_coords_final[i]
+        matrix[r2][c2] = bit_to_place
 
     return matrix
 
-matrix = [[1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1],
-[1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 1],
-[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-[0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1],
-[1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0],
-[1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0],
-[0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
-[0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 1],
-[1, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0],
-[1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0],
-[0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0],
-[0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0],
-[1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
-[1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0],
-[1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0],
-[1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
-]
 
-generatorStr = format_str_generator(ecl="M", maskNo=0)
-
+# Example usage (remains for testing if run directly)
 if __name__ == "__main__":
+    matrix_v1_empty = [[None for _ in range(21)] for _ in range(21)]
+    matrix_v2_empty = [[None for _ in range(25)] for _ in range(25)]
 
-    generatorStr = format_str_generator(ecl="M", maskNo=4)
+    # Test V1
+    print("Test V1 (L, Mask 0)")
+    fs_v1 = format_str_generator(ecl="L", maskNo=0)  # Example
+    print("V1 Format String:", fs_v1)
+    matrix_v1_with_fs = addFormatStr(matrix_v1_empty, fs_v1)
+    # print_matrix(matrix_v1_with_fs)
 
-    print("gen str: ", generatorStr)
-    print("matrix:")
-    print_matrix(addFormatStr(matrix, generatorStr))
-    print(generatorStr)
+    # Test V2
+    print("\nTest V2 (M, Mask 4)")
+    fs_v2 = format_str_generator(ecl="M", maskNo=4)
+    print("V2 Format String:", fs_v2)
+    matrix_v2_with_fs = addFormatStr(matrix_v2_empty, fs_v2)
+    # print_matrix(matrix_v2_with_fs)

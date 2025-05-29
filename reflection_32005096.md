@@ -1,2 +1,8 @@
 # Reflection: 32005096
 
+
+The code that I developed was the "DataEncoding.py" module, which is responsible for encoding input strings into the appropriate binary format for QR code generation. This module was important for functionality as it laid the groundwork for how data is represented in the QR code matrix and without it there would be no data at all to use. I was also involved in the creation of "main.py", alongside my group members who helped and contributed after the fact, which is where all the code eventually formed together. Before this, our individual code remained isolated in unconnected modules.
+
+I referred to Thonky.com's QR code tutorial, which provided a solid foundation for understanding the encoding process and the specifics of QR code versions 1 and 2. In order to program my module I used ChatGPT's o4 reasoning model to provide step-by-step guidance on this theory and coded based on steps it had broken down for me. I made sure to fact-check the information against the Thonky.com tutorial to ensure accuracy as well as DeepSeek's R1 reasoning model to provide another source of information.
+
+While developing my module, the biggest challenge I had was time-organisation, the rest of my project members were relying on my module to be completed before they could continue with their own modules. If I were to do this again, I would focus on better time managementt. I believe our group communication helped greatly despite this and kept me accountable to the deadlines we set.
