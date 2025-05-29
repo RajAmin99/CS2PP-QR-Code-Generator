@@ -1,7 +1,11 @@
 Module Code: CS2PP
+
 Assignment report Title: QR Code Generator
+
 Student Number (e.g., 25098635): 31007728, 32005096, 32000291, 32018389
+
 Actual hrs spent for the assignment: ~30 each
+
 Which Artificial Intelligence tools used: Deepseek, ChatGPT
 
 # Group Reflections
