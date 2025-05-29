@@ -1,23 +1,24 @@
-# Updated File: MatrixBuilder.py
-# Reason: Correcting add_separators logic and ensuring protected set is handled consistently.
-
 """
 MatrixBuilder.py
 
 This module builds the QR code matrix based on the encoded data and error correction codewords.
 """
 
+# Function to print the matrix in a readable format
 def print_matrix(matrix):
     for row in matrix:
         print(' '.join(str(cell) if cell is not None else '?' for cell in row))
 
-
+# Builds the matrix from a dictionary 
 def build_matrix(data_blocks):
+
+    # Extracts the version, data bytes, codewords from the dictionary
     current_version = data_blocks['version']
     data_bytes = list(data_blocks['data'])
     full_codewords = bytearray(data_bytes + list(data_blocks['ecc_codewords']))
     binary_str = ''.join(format(b, '08b') for b in full_codewords)
 
+    # Sets the matrix dimensions and creates the matrix and protected areas
     matrix_dimension = 21 + (current_version - 1) * 4
     matrix = [[None for _ in range(matrix_dimension)] for _ in range(matrix_dimension)]
     protected_areas = set()
@@ -36,7 +37,7 @@ def build_matrix(data_blocks):
     # The actual format bits are written later by addFormatStr AFTER masking.
     matrix, protected_areas = add_reserved_areas(matrix, current_version, protected_areas)
 
-
+    # Adding alignment patterns if required by version
     if current_version >= 2:
         matrix, protected_areas = add_alignment_pattern(matrix, protected_areas)
 
@@ -47,9 +48,10 @@ def build_matrix(data_blocks):
     # Masking and Format String application happen in main.py
     return matrix, protected_areas
 
-
+# Functin to add finder patterns in required spaces
 def add_finder_pattern(matrix, x, y, protected):
     """Add 7x7 finder pattern and update protected areas"""
+    # Define the pattern for the finder pattern
     pattern = [
         [1, 1, 1, 1, 1, 1, 1],
         [1, 0, 0, 0, 0, 0, 1],
@@ -59,13 +61,15 @@ def add_finder_pattern(matrix, x, y, protected):
         [1, 0, 0, 0, 0, 0, 1],
         [1, 1, 1, 1, 1, 1, 1]
     ]
+
+    # Loop through pattern and add patterns and protected areas
     for i in range(7):
         for j in range(7):
             matrix[x + i][y + j] = pattern[i][j]
             protected.add((x + i, y + j))
     return matrix, protected
 
-
+# Function to add seperators
 def add_separators(matrix, protected):
     """Add 1-module wide separators around finders"""
     size = len(matrix)
@@ -109,24 +113,18 @@ def add_separators(matrix, protected):
 
     return matrix, protected
 
-
+# Function to add alignment patterns
 def add_alignment_pattern(matrix, protected):
     """Add version 2+ alignment pattern"""
     size = len(matrix)
     # For V2 (25x25), alignment pattern center is (18,18). Pattern is 5x5.
-    # Coordinates are (16,16) to (20,20)
-    # This corresponds to size-9 for V2, as size-9 = 25-9=16
-    # In general, for other versions, positions are table based.
-    # For V2, it's fixed at one position.
-    # The spec gives positions relative to corners or other points.
-    # For V2, the only alignment pattern is at (size-7-2, size-7-2) -> (18,18) center.
-    # The top-left of this 5x5 pattern is (18-2, 18-2) = (16,16).
-    # So, start = size - 9 works for V2.
 
-    pattern_coords = [] # Will be defined based on version if more versions supported
+    # set list defined by version
+    pattern_coords = [] 
     if size == 25: # Version 2
         pattern_coords.append(size - 9) # Top-left of the pattern (16)
 
+    # Define pattern
     pattern = [
         [1, 1, 1, 1, 1],
         [1, 0, 0, 0, 1],
@@ -135,7 +133,8 @@ def add_alignment_pattern(matrix, protected):
         [1, 1, 1, 1, 1]
     ]
 
-    if pattern_coords: # Only V2 implemented here
+    # Loop through pattern coords to set pattern positions
+    if pattern_coords:
         coord = pattern_coords[0] # For V2, there's one: (16,16)
         for r_offset in range(5):
             for c_offset in range(5):
@@ -144,7 +143,7 @@ def add_alignment_pattern(matrix, protected):
                 protected.add((row, col))
     return matrix, protected
 
-
+# Function to add timing patterns
 def add_timing_patterns(matrix, protected):
     """Add timing patterns (alternating modules)"""
     size = len(matrix)
@@ -161,7 +160,7 @@ def add_timing_patterns(matrix, protected):
         protected.add((row, 6))
     return matrix, protected
 
-
+# Function to add dark module at specified positions
 def add_dark_module(matrix, version, protected):
     """Add mandatory dark module"""
     # Position: (4*V + 9, 8)
@@ -173,7 +172,7 @@ def add_dark_module(matrix, version, protected):
     protected.add((row_pos, col_pos))
     return matrix, protected
 
-
+# Function to add reserved areas
 def add_reserved_areas(matrix, version, protected_input):
     """Reserve format/version info areas and initialize to a placeholder (e.g. 0 or None).
     Actual bits are set by addFormatStr (and addVersionStr for V7+).
@@ -194,7 +193,6 @@ def add_reserved_areas(matrix, version, protected_input):
             protected.add((r, 8))
             if matrix[r][8] is None: matrix[r][8] = 0 # Placeholder
 
-    # Copied locations
     # Vertical strip near bottom-left finder
     for r_idx in range(8): # Corresponds to FS0-FS7 normally from N-1 down to N-8
         protected.add((size - 1 - r_idx, 8))
@@ -220,6 +218,7 @@ def add_reserved_areas(matrix, version, protected_input):
 
     return matrix, protected
 
+# Function to add the bits
 def add_data_bits(matrix, binary_str, protected):
     """Place data bits while respecting protected areas"""
     size = len(matrix)
@@ -264,7 +263,6 @@ def add_data_bits(matrix, binary_str, protected):
         direction *= -1  # Reverse direction for the next pair of columns
 
     # Fill any remaining None cells (that are not protected) with 0.
-    # This should ideally not happen if the number of data bits + ECC bits matches module capacity.
     for r in range(size):
         for c in range(size):
             if matrix[r][c] is None and (r, c) not in protected:
