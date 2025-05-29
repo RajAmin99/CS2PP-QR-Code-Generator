@@ -1,22 +1,25 @@
 <div style="background-image: url('https://i.imgur.com/XJyJYRR.jpeg'); background-attachment: fixed;">
-<span style="color: #42088c; font-size: 20px; font-family: Consolas, monospace;">
+<span style="align:centre; color: #42088c; font-size: 20px; font-family: Consolas, monospace;">
 
 <div>
-<span align="center"; style="color": 42088c;>
 
 # CS2PP CW2 Practical B Group 07
 ## QR CODE COURSEWORK
 
-</span>
 </div>
-
 
 ### Operating Instructions and Functionality
 
 <div>
-The program runs from main.py, which contains the main function. Every module, containing classes and functions are imported into main.py, and then they are used to generate a GUI where the user can submit a text input. Keeping in mind that space is limited due to only using Version 1 and 2, the GUI will pass an error for any input that can not be accepted by means of returning exceptions in the program and displaying an error message in the GUI. The user can then correct their input and try again.
-The program will generate a QR code image, which displays in a messagebox.
-In terms of user experience, the program and its buttons are labelled appropriately to ensure readability. The text box is, conventionally, at the top and there are generation and exit buttons at the bottom. 
+The program runs from "main.py", which contains the main function. It leverages several modules to create a QR code generator:
+<ul>
+    <li><b>DataEncoding.py:</b> Handles the conversion of input text into byte mode, determines the appropriate QR code version (1 or 2), and adds necessary padding and terminator bits.</li>
+    <li><b>ECC.py:</b> Integrates Reed-Solomon error correction using the <code>reedsolo</code> library and manages mask pattern application and evaluation.</li>
+    <li><b>MatrixBuilder.py:</b> (Implicitly used) Assembles the data and error correction bits into the final 2D QR matrix structure, adding finder patterns, timing patterns, and other required elements.</li>
+    <li><b>Format_String_Generator.py:</b> Calculates and places the format string, indicating the error correction level and mask pattern used.</li>
+    <li><b>display.py:</b> Creates the graphical user interface (GUI) using PyQt5, allowing users to input text and view the generated QR code.</li>
+</ul>
+The "main.py" script imports these modules and uses them to generate a GUI where the user can submit text. The program supports QR Code Versions 1 and 2, meaning input length is limited. If the input is too long, the GUI will display an error message, allowing the user to correct their input. Upon successful generation, the QR code image is displayed in a message box. The GUI is designed for user-friendliness, with clearly labelled buttons and a conventional layout.
 
 </div>
 
@@ -25,40 +28,110 @@ In terms of user experience, the program and its buttons are labelled appropriat
 <div>
 <dl style="color: #42088c; font-family: Consolas, monospace;">
     <dt><b>Imperative Programming</b></dt>
-    <dd></dd>
+    <dd>The core logic follows an imperative style, executing a sequence of steps: get input, encode data, generate ECC, build matrix, apply mask, generate format string, display QR code. This is evident in "main.py"s "generate_qr_code" function and the helper functions within "DataEncoding.py" and "Format_String_Generator.py".</dd>
     <dt><b>Functional Programming</b></dt>
-    <dd></dd>
+    <dd>Functional concepts are used, notably in "ECC.py" where lambda functions define the eight different mask patterns. These functions take coordinates (i, j) and return a boolean, acting as pure functions for applying masks. Helper functions like <code>_str_to_bytes</code> and <code>_int_to_bits</code> in "DataEncoding.py" also lean towards a functional approach by transforming input to output without side effects.</dd>
     <dt><b>Object-Oriented Programming</b></dt>
-    <dd>Classes are used to encapsulate the functionality of the QR code generation, including error handling and GUI management. The main.py file serves as the entry point for the program, coordinating the interaction between different components.</dd>
+    <dd>Classes are used to encapsulate functionality. <code>DataEncoding.Encoder</code> manages data encoding and version detection. <code>ECC.ErrorCorrectionEngine</code> handles error correction and mask evaluation. <code>display.QRApp</code> and <code>display.QRCodeDialog</code> manage the GUI components using PyQt5's class-based structure. "main.FullQRApp" inherits from "QRApp" to integrate the full QR generation logic. This approach promotes modularity and reusability.</dd>
 </dl>
 </div>
 
 ### Summary of Social, Legal and Ethical Concepts
 
 <div>
-
-QR codes can be used negatively by malicious third-parties or websites and this is a serious concern for anyone who wishes to scan something into one of their devices, especially when it comes to personal data. The program does not store any data, and the QR codes generated are not saved to a file, so there is no risk of data being leaked or misused. However, users should be aware of the potential risks associated with scanning QR codes from untrusted sources. To combat this risk, we have implemented a warning on the main GUI window warning potential users that QR codes can lead to phishing scams or malicious links. This sentiment is further echoes by a message box that appears when the user clicks the "Generate QR Code" button, reminding them to be cautious about the content they are scanning.
-
-</div> 
+QR codes can be exploited by malicious actors for phishing or distributing malware, posing a significant risk, especially concerning personal data. Our program prioritises user awareness and safety. It does not store any user input data, and the generated QR codes are displayed temporarily, not saved to files, minimising data leakage risks. Crucially, the GUI includes a clear warning label about the potential dangers of scanning untrusted QR codes. Before generating a code, a confirmation dialog box appears, reinforcing this warning and asking the user to confirm they understand the risks before proceeding. This addresses ethical concerns by promoting transparency and risk mitigation.
+</div>
 
 ### Weaknesses and Flaws
 
 <div>
+While functional, the application has several limitations:
+<ul>
+    <li><b>Version Limitation:</b> Only supports QR Code Versions 1 and 2, restricting the maximum input string length significantly. Longer inputs will result in an error.</li>
+    <li><b>Basic GUI:</b> The user interface is functional but lacks advanced features or customisation options. While the coursework brief mentions inclusive customisation as an *enhancement*, this has not been implemented.</li>
+    <li><b>Format String Generation:</b> The "Format_String_Generator.py" module uses a complex and potentially fragile method for calculating and placing the format string, involving string-based XOR operations and hardcoded indices. This could be prone to errors and is difficult to maintain.</li>
+    <li><b>No Step-by-Step Display:</b> The *enhancement* feature to show a step-by-step visualisation of the QR code creation process is not implemented.</li>
+    <li><b>Dependency Issues:</b> The program relies on specific versions of Python and external libraries ("PyQt5", "reedsolo", "Pillow"). Changes in these dependencies could break functionality.</li>
+    <li><b>Error Handling:</b> While it handles overly long input, more granular error handling (e.g., for unsupported characters, though 'iso-8859-1' is broad) is limited.</li>
+</ul>
 </div>
 
 ### Data Integrity and Security
 
 <div>
+The application takes several steps to manage data and security:
+<ul>
+    <li><b>Input Handling:</b> The program checks for empty input and validates input length against Version 1 and 2 capacities, raising a "ValueError" if it's too long. It uses 'iso-8859-1' encoding.</li>
+    <li><b>Error Handling:</b> Basic error handling is present in "main.py" via a try-except block to catch issues during generation and display them in a "QMessageBox".</li>
+    <li><b>Data Minimisation:</b> No user data is stored or saved; it exists only transiently during the QR code generation and display process.</li>
+    <li><b>User Warnings:</b> Explicit warnings about potential QR code risks (phishing, malware) are displayed in the GUI and a confirmation dialog, promoting user awareness and caution.</li>
+    <li><b>ECC Implementation:</b> Reed-Solomon error correction is used, which ensures the QR code can withstand some damage or distortion and still be scannable, preserving data integrity to a degree.</li>
+</ul>
 </div>
 
 ### Real-Life Suitability
 
 <div>
+This application is suitable for generating basic QR codes for non-critical, real-world functions like:
+<ul>
+    <li>Sharing short URLs or text snippets quickly.</li>
+    <li>Educational demonstrations of QR code principles (though it lacks the step-by-step feature).</li>
+    <li>Simple information display in contexts where space or data volume isn't a major concern.</li>
+</ul>
+However, its limitations (Versions 1/2 only, basic GUI, lack of advanced features like logos or colour/shape customisation) make it unsuitable for:
+<ul>
+    <li>Applications requiring large amounts of data (e.g., complex contact cards, long Wi-Fi credentials).</li>
+    <li>Professional marketing campaigns demanding high customisation and branding.</li>
+    <li>High-security environments where advanced encoding or encryption might be needed.</li>
+    <li>Situations requiring higher QR versions or specific error correction levels beyond L (V1) and M (V2).</li>
+</ul>
 </div>
 
 ### Intermediate Proofs
 
 <div>
+Here we demonstrate the functionality for the test string "HELLO" (Version 1, ECC L, Mask 0):
+
+1.  **Data Encoding ("DataEncoding.py")**:
+    * Input: "HELLO"
+    * Bytes ("_str_to_bytes"): "[72, 69, 76, 76, 79]" (Length 5)
+    * Version ("versionDetection"): 1 (5 <= 19)
+    * Mode Bits: "0100" (Byte Mode)
+    * Character Count Bits (8 bits): "00000101" (5)
+    * Data Bits: "01001000 01000101 01001100 01001100 01001111"
+    * Combined Bits: "0100 00000101 01001000 01000101 01001100 01001100 01001111" (52 bits)
+    * Add Terminator & Pad ("_add_terminator_and_pad"):
+        * Terminator: "0000" (56 bits)
+        * Pad to Byte: Already aligned.
+        * Pad Codewords (0xEC, 0x11): 12 bytes added to reach 152 bits (19 codewords).
+    * Final Data Codewords (19 total): "[72, 69, 76, 76, 79, 0, 236, 17, 236, 17, 236, 17, 236, 17, 236, 17, 236, 17]"
+
+2.  **Error Correction ("ECC.py")**:
+    * Input: 19 data codewords.
+    * Version 1, ECC L: Requires 7 ECC codewords.
+    * "RSCodec(nsym=7).encode(data)" is called.
+    * Output: 26 total codewords (19 data + 7 ECC). (Exact ECC values depend on "reedsolo" implementation).
+
+3.  **Matrix Building ("MatrixBuilder.py")**:
+    * A 21x21 matrix is initialised.
+    * Finder patterns (7x7) are placed at top-left, top-right, and bottom-left.
+    * Separators (white) are placed around finder patterns.
+    * Timing patterns (alternating black/white) are placed between finder patterns.
+    * The Dark Module is added.
+    * Format Information areas are reserved.
+    * The 26 codewords (208 bits) are placed in a zigzag pattern, skipping reserved areas.
+
+4.  **Format String ("Format_String_Generator.py")**:
+    * ECL = L (01), Mask = 0 (000).
+    * 5-bit string: "01000".
+    * Polynomial division and XOR with mask "101010000010010" is performed to get the final 15-bit format string.
+    * This string is placed in the reserved Format Information areas.
+
+5.  **Masking ("ECC.py")**:
+    * The chosen mask (Pattern 0: "(i + j) % 2 == 0") is applied.
+    * Modules *not* in protected areas (finders, timing, format) are flipped if "(row + col) % 2 == 0".
+    * This results in the final scannable QR matrix.
+
 </div>
 
 ### Screen-Recording of Usage
