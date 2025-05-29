@@ -1,6 +1,8 @@
 # Reflection: 31007728
 
-My personal work involved developing the entire display.py file, which handles all GUI elements and QR code rendering. This included functions for custom colors and a toggle to say if they wanted a slideshow. I also implemented the display logic within main.py accordingly
+My personal work involved developing the entire display.py file, which handles all GUI elements and QR code rendering. This included functions for custom colors and a toggle to say if they wanted a slideshow. I also implemented the display logic within main.py accordingly.
+
+When setting out initially, I used AI (chatgpt) to help me set out key features and give me some ideas. For example, the "settings" button was created as an idea from AI, then I implemented this into our own program, in a way that suited us.
 
 My design process prioritised modularity, separating display concerns into seperate functions where possible. The step-by-step slideshow feature was designed to offer clear educational insight into the QR code's construction process, hopefully this makes it useful to someone who wants to learn throughout the generation of the QR code.
 
