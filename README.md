@@ -96,5 +96,14 @@ However, its limitations (Versions 1/2 only, basic GUI, lack of advanced feature
 <div>
 </div>
 
+### References
+
+<div>
+<ul>
+    <li>Thonky.com QR Code Tutorial: <a href="https://www.thonky.com/qr-code-tutorial/">https://www.thonky.com/qr-code-tutorial/</a></li>
+    <li>Reed-Solomon Error Correction: <a href="https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction">https://en.wikipedia.org/wiki/Reed%E2%80%93Solomon_error_correction</a></li>
+</ul>
+</div>
+
 </span>
 </div>
