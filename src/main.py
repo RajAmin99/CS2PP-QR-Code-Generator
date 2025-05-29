@@ -68,6 +68,22 @@ class FullQRApp(QRApp):
         if reply != QMessageBox.Yes:
             return
 
+        """
+        # Assertions for debugging purposes
+        data_bytes = Encoder.encode_data(text)
+        print("data_bytes:", data_bytes, type(data_bytes))
+        assert data_bytes is not None
+
+        blocks = ecc_engine.generate_ecc(data_bytes)
+        print("blocks:", blocks, type(blocks))
+        assert blocks is not None
+
+        matrix = build_matrix(blocks)
+        print("matrix:", matrix, type(matrix))
+        assert matrix is not None
+        """
+
+
         try:
             data_codewords = Encoder.encode_data(text)
             current_version = Encoder.version
