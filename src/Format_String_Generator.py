@@ -1,12 +1,12 @@
-# Updated File: Format_String_Generator.py
-# Reason: Rewriting addFormatStr for accurate placement of format bits.
-
 def print_matrix(matrix):
     for row in matrix:
         print(row)
 
-
+# Function to generate the format string to fill the reserve areas
+# parse the error correction level and mask number
 def format_str_generator(ecl, maskNo):
+
+    # determine error correction level bits from the error correction level
     if ecl == "L":
         eclBits = "01"
     elif ecl == "M":
@@ -16,14 +16,20 @@ def format_str_generator(ecl, maskNo):
     elif ecl == "H":
         eclBits = "10"
     else:
+        # raise error for invalid inputs
         raise ValueError("Invalid error correction level.")
 
+    # determine 3 binary digits from the mask number
     maskBits = bin(maskNo)[2:].zfill(3)
+
+    # append binary strings
     fiveBitStr = eclBits + maskBits
-    # Convert to list of integers
+
+    # Get list of integers
     fifteenBitStr = [int(b) for b in fiveBitStr + "0000000000"]
     generatorPolynomial = [int(b) for b in "10100110111"]
 
+    # Loop through binary string and XOR operation 
     for i in range(len(fiveBitStr)):
         if fifteenBitStr[i] == 1:
             for j in range(len(generatorPolynomial)):
@@ -39,7 +45,8 @@ def format_str_generator(ecl, maskNo):
 
     return ''.join(map(str, final_result_bits))
 
-
+# Function to apply the format string into the matrix
+# parse a matrix and the format string
 def addFormatStr(matrix, formatString):
     N = len(matrix)
     fs_bits = [int(b) for b in formatString]
@@ -54,28 +61,15 @@ def addFormatStr(matrix, formatString):
     # Copied group (mirrored positions)
     copied_coords = [
         (N - 1, 8), (N - 2, 8), (N - 3, 8), (N - 4, 8), (N - 5, 8), (N - 6, 8), (N - 7, 8),
-        (N - 8, 8),  # This is FS[7] copy
-        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1)  # FS[8] to FS[14] copies
+        (N - 8, 8),  # This is a copy of 7
+        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1) 
     ]
 
-    # Quick check for standard placement diagram for FS[7] and FS[8] copy.
-    # FS[7] copy is (N-8,8). This is standard.
-    # FS[8] copy is (8,N-7). This is standard.
-
-    # Re-align copied_coords based on FS bit index
-    # FS[0] to FS[6] vertical at bottom left area
-    # FS[7] corner bit
-    # FS[8] to FS[14] horizontal at top right area
-
     # Corrected standard copied_coords mapping directly to fs_bits index:
-    # FS[0] -> (N-1,8) ... FS[6] -> (N-7,8)
-    # FS[7] -> (N-8,8)
-    # FS[8] -> (8,N-7) ... FS[14] -> (8,N-1)
-
     copied_coords_final = [
-        (N - 1, 8), (N - 2, 8), (N - 3, 8), (N - 4, 8), (N - 5, 8), (N - 6, 8), (N - 7, 8),  # FS[0] - FS[6]
+        (N - 1, 8), (N - 2, 8), (N - 3, 8), (N - 4, 8), (N - 5, 8), (N - 6, 8), (N - 7, 8), 
         (N - 8, 8),  # FS[7]
-        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1)  # FS[8] - FS[14]
+        (8, N - 7), (8, N - 6), (8, N - 5), (8, N - 4), (8, N - 3), (8, N - 2), (8, N - 1) 
     ]
 
     for i in range(15):
@@ -88,17 +82,6 @@ def addFormatStr(matrix, formatString):
         # Place in copied position
         r2, c2 = copied_coords_final[i]
         matrix[r2][c2] = bit_to_place
-
-    # The dark module at (8, N-8) for Version 7+ is for Version Info, not Format Info.
-    # For V1/V2, format info is placed as above.
-    # There is also a fixed '1' bit for format information area at (8,N-8) for V1-6 if Version info is not used.
-    # This is often referred to as the "dark module" of format information.
-    # However, the format_str_generator already XORs with the mask "101010000010010",
-    # and the primary_coords[7] is (8,8), copied_coords_final[7] is (N-8,8).
-    # The bit placed at (N-8,8) is fs_bits[7].
-    # The fixed dark module is matrix[4*version+9][8] added by add_dark_module.
-    # The format string placement is distinct.
-    # The position matrix[8][N-8] (for N=21, (8,13); N=25, (8,17)) is indeed FS[7]'s copy.
 
     return matrix
 
