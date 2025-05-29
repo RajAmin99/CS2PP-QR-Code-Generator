@@ -10,7 +10,7 @@ class ErrorCorrectionEngine:
         # error correction configuration for each version
         self.ecc_config = {
             1: {"ecc_level": "L", "nsym": 7},
-            2: {"ecc_level": "M", "nsym": 10}
+            2: {"ecc_level": "L", "nsym": 10}
         }
 
         # QR code standard mask patterns
@@ -81,7 +81,6 @@ class ErrorCorrectionEngine:
             for col in range(size):
                 if (row, col) in protected_cells:
                     continue
-                # flip module if mask condition is true
                 if self.mask_patterns[pattern_id](row, col):
                     masked_matrix[row][col] ^= 1
                     
