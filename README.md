@@ -89,6 +89,18 @@ However, its limitations (Versions 1/2 only, basic GUI, lack of advanced feature
 ### Intermediate Proofs
 
 <div>
+![Version 1 QR Code](data/version1.png)
+Version 1 QR Code ("www.google.com")
+
+![Version 2 QR Code](data/version2.png)
+Version 2 QR Code ("https://www.google.com")
+
+![Version 2 QR Code Customised](data/version2CustomColours.png)
+Version 2 QR Code Customised with Colours ("https://www.google.com")
+
+![Version 2 QR Code Customised with Slideshow](data/version2SlideShow.png)
+Version 2 QR Code Customised with Colours and Slideshow ("https://www.google.com")
+
 </div>
 
 ### Screen-Recording of Usage
