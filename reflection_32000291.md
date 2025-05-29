@@ -1,3 +1,6 @@
+**Individual Refelction 32000291**
+
+
 My main contribution to the project was building the ErrorCorrectionEngine class, which handles generating ECC codewords and applying QR code mask patterns. It picks the correct version (1 or 2) based on input size, uses reedsolo for Reed-Solomon encoding, and includes all 8 standard masks along with a penalty system to choose the best one.
 
 Before writing any code, I used DeepSeek AI to help plan out the steps involved—from version detection to ECC generation and masking logic. That roadmap made it easier to stay focused while working through each part.
