@@ -1,35 +1,69 @@
-#!python3
-"""
-main.py
-"""
+# main.py
+# !python3
 
 import sys
-from PyQt5.QtWidgets import QApplication, QMessageBox
-from display import QRApp, matrix_to_qpixmap, QRCodeDialog
+from PyQt5.QtWidgets import (
+    QApplication, QMessageBox, QLabel, QComboBox, QPushButton, QHBoxLayout  # QComboBox no longer used for ECC
+)
+# Import display-related classes and functions from display.py
+from display import QRApp, QRCodeDialog, SettingsDialog, SlideshowOverviewDialog, matrix_to_colored_qpixmap
 from ECC import ErrorCorrectionEngine
-from MatrixBuilder import build_matrix
+from MatrixBuilder import (
+    build_matrix  # Functions like add_finder_pattern etc. are used internally by build_matrix or for slideshow
+)
 import DataEncoding
-from Format_String_Generator import *
-
+from Format_String_Generator import format_str_generator, addFormatStr
+# Specific MatrixBuilder functions for slideshow construction
+from MatrixBuilder import (
+    add_finder_pattern, add_separators, add_timing_patterns,
+    add_dark_module, add_reserved_areas, add_alignment_pattern
+)
 
 Encoder = DataEncoding.Encoder()
 ecc_engine = ErrorCorrectionEngine()
 
+
 class FullQRApp(QRApp):
+    def __init__(self):
+        super().__init__()
+        self.setGeometry(100, 100, 800, 600)
+
+        # ECC level UI elements have been removed.
+        # The application will default to ECC Level "L" as configured in ECC.py.
+
+        self.settings_button = QPushButton("Settings")
+        self.settings_button.clicked.connect(self.open_settings)
+        # Insert settings_button. Original QRApp layout: entry (0), warning_label (1), create_button (2), exit_button (3)
+        # Settings button will be placed at index 2, between warning_label and create_button.
+        self.layout.insertWidget(2, self.settings_button)
+
+        self.settings = {
+            "foreground_colour": "black",
+            "background_colour": "white",
+            "slideshow": False
+        }
+
+    def open_settings(self):
+        dialog = SettingsDialog()
+        dialog.foreground_colour_input.setText(self.settings["foreground_colour"])
+        dialog.background_colour_input.setText(self.settings["background_colour"])
+        dialog.slideshow_checkbox.setChecked(self.settings["slideshow"])
+
+        if dialog.exec_():
+            self.settings["foreground_colour"] = dialog.foreground_colour_input.text()
+            self.settings["background_colour"] = dialog.background_colour_input.text()
+            self.settings["slideshow"] = dialog.slideshow_checkbox.isChecked()
+
     def generate_qr_code(self):
         text = self.entry.text()
         if not text:
             QMessageBox.warning(self, "Warning", "Entry is empty!")
             return
 
-        # Confirm user wants to proceed
         reply = QMessageBox.question(
-            self,
-            "Security Warning",
-            "QR codes can lead to malicious links.\n"
-            "Generate and view this code?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No
+            self, "Security Warning",
+            "QR codes can lead to malicious links.\nGenerate and view this code?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
         )
         if reply != QMessageBox.Yes:
             return
@@ -49,42 +83,145 @@ class FullQRApp(QRApp):
         assert matrix is not None
         """
 
+
         try:
-            # 1. turn your text (link) into a byte payload
-            print(f"text: {text}\n\n")
-            data_bytes = Encoder.encode_data(text)
+            data_codewords = Encoder.encode_data(text)
+            current_version = Encoder.version
 
-            print(f"Data Bytes: {data_bytes}\n\n")
+            # ECC level is now determined by the ecc_engine's internal configuration (ECC.py),
+            # which is set to "L" for supported versions.
+            # No need to read from a combo box or update ecc_engine.ecc_config here for the level.
 
+            ecc_blocks = ecc_engine.generate_ecc(bytearray(data_codewords))
+            # ecc_blocks["ecc_level"] will be "L" based on ECC.py settings
 
-            # 2. attach ECC codewords
-            blocks = ecc_engine.generate_ecc(data_bytes)
+            matrix_before_masking, protected_areas_from_build = build_matrix(ecc_blocks)
 
-            print(f"Blocks: {blocks}\n\n")
+            mask_result = ecc_engine.evaluate_masks(
+                [row[:] for row in matrix_before_masking],
+                protected_areas_from_build
+            )
+            masked_matrix = mask_result["masked_matrix"]
+            best_mask_pattern_id = mask_result["best_mask"]
 
-            # 3. build the 2D matrix
-            matrix, protected_areas = build_matrix(blocks)
-            mask_result = ecc_engine.evaluate_masks(matrix, protected_areas)
-            print(f"Mask Result: {mask_result}\n\n")
-            print(f"Matrix: {matrix}\n\n")
+            final_format_string = format_str_generator(
+                ecl=ecc_blocks["ecc_level"],  # This will be "L"
+                maskNo=best_mask_pattern_id
+            )
 
-            matrix = mask_result["masked_matrix"]
-            print(f"Masked Matrix: {matrix}\n\n")
+            final_qr_matrix = addFormatStr(
+                [row[:] for row in masked_matrix],
+                final_format_string
+            )
 
-            generatorStr = format_str_generator(ecl=blocks["ecc_level"], maskNo=mask_result["best_mask"])
-            addFormatStr(matrix, generatorStr)
+            if self.settings["slideshow"]:
+                self.show_matrix_slideshow_overview(
+                    text_data=text,
+                    version=current_version,
+                    ecc_level=ecc_blocks["ecc_level"],  # "L"
+                    initial_matrix_elements=protected_areas_from_build,
+                    unmasked_data_matrix=matrix_before_masking,
+                    best_mask_id=best_mask_pattern_id,
+                    protected_areas_for_masking=protected_areas_from_build,
+                    format_string_to_apply=final_format_string,
+                    fully_generated_qr_matrix=final_qr_matrix
+                )
+            else:
+                self.show_qr(final_qr_matrix)
 
-
-            # 4. convert to a QPixmap and pop up the dialog
-            pixmap = matrix_to_qpixmap(matrix, square_size=6)
-            dialog = QRCodeDialog(pixmap)
-            dialog.exec_()
-
+        except ValueError as ve:
+            QMessageBox.critical(self, "Input Error", str(ve))
+            print(f"Error generating QR code (ValueError): {ve}")
         except Exception as e:
-            QMessageBox.critical(self, "Error", str(e))
-            print(f"Error generating QR code: {e}")
+            QMessageBox.critical(self, "Error", f"An unexpected error occurred: {e}")
+            import traceback
+            print(f"Error generating QR code: {e}\n{traceback.format_exc()}")
 
+    def show_qr(self, matrix):
+        pixmap = matrix_to_colored_qpixmap(
+            matrix, square_size=6,
+            foreground_colour_str=self.settings["foreground_colour"],
+            background_colour_str=self.settings["background_colour"]
+        )
+        dialog = QRCodeDialog(pixmap)
+        dialog.exec_()
 
+    def show_matrix_slideshow_overview(self, text_data, version, ecc_level,
+                                       initial_matrix_elements,
+                                       unmasked_data_matrix,
+                                       best_mask_id,
+                                       protected_areas_for_masking,
+                                       format_string_to_apply,
+                                       fully_generated_qr_matrix):
+        steps = []
+        matrix_dimension = 21 + (version - 1) * 4
+
+        empty_matrix = [[None for _ in range(matrix_dimension)] for _ in range(matrix_dimension)]
+        steps.append({"title": "Step 1: Empty Matrix", "matrix": [row[:] for row in empty_matrix]})
+
+        current_matrix_for_slideshow = [[None for _ in range(matrix_dimension)] for _ in range(matrix_dimension)]
+        temp_protected = set()
+
+        current_matrix_for_slideshow, temp_protected = add_finder_pattern(current_matrix_for_slideshow, 0, 0,
+                                                                          temp_protected)
+        current_matrix_for_slideshow, temp_protected = add_finder_pattern(current_matrix_for_slideshow, 0,
+                                                                          matrix_dimension - 7, temp_protected)
+        current_matrix_for_slideshow, temp_protected = add_finder_pattern(current_matrix_for_slideshow,
+                                                                          matrix_dimension - 7, 0, temp_protected)
+        steps.append({"title": "Step 2: Finder Patterns", "matrix": [row[:] for row in current_matrix_for_slideshow]})
+
+        protected_before_sep = set(temp_protected)
+        current_matrix_for_slideshow, temp_protected = add_separators(current_matrix_for_slideshow, temp_protected)
+        separator_cells = temp_protected - protected_before_sep
+        highlight_map_sep = {cell: 'blue' for cell in separator_cells}
+        steps.append(
+            {"title": "Step 3: Separators (Highlighted)", "matrix": [row[:] for row in current_matrix_for_slideshow],
+             "highlight_map": highlight_map_sep})
+
+        current_matrix_for_slideshow, temp_protected = add_timing_patterns(current_matrix_for_slideshow, temp_protected)
+        steps.append({"title": "Step 4: Timing Patterns", "matrix": [row[:] for row in current_matrix_for_slideshow]})
+
+        current_matrix_for_slideshow, temp_protected = add_dark_module(current_matrix_for_slideshow, version,
+                                                                       temp_protected)
+        steps.append({"title": "Step 5: Dark Module", "matrix": [row[:] for row in current_matrix_for_slideshow]})
+
+        protected_before_reserved = set(temp_protected)
+        current_matrix_for_slideshow, temp_protected = add_reserved_areas(current_matrix_for_slideshow, version,
+                                                                          temp_protected)
+        reserved_cells = temp_protected - protected_before_reserved
+        highlight_map_reserved = {cell: 'orange' for cell in reserved_cells}
+        steps.append({"title": "Step 6: Reserved Areas (Format/Version - Highlighted)",
+                      "matrix": [row[:] for row in current_matrix_for_slideshow],
+                      "highlight_map": highlight_map_reserved})
+
+        if version >= 2:
+            matrix_with_align = [row[:] for row in current_matrix_for_slideshow]
+            matrix_with_align, _ = add_alignment_pattern(matrix_with_align, set(temp_protected))
+            steps.append(
+                {"title": "Step 7: Alignment Pattern", "matrix": matrix_with_align})
+        else:
+            steps.append({"title": "Step 7: (No Alignment Pattern for V1)",
+                          "matrix": [row[:] for row in current_matrix_for_slideshow]})
+
+        steps.append(
+            {"title": "Step 8: Data & ECC Bits (Unmasked)", "matrix": [row[:] for row in unmasked_data_matrix]})
+
+        masked_matrix_for_slideshow = ecc_engine._apply_mask_pattern(
+            [row[:] for row in unmasked_data_matrix],
+            best_mask_id,
+            protected_areas_for_masking
+        )
+        steps.append({"title": f"Step 9: Mask Pattern {best_mask_id} Applied",
+                      "matrix": [row[:] for row in masked_matrix_for_slideshow]})
+
+        steps.append({"title": "Step 10: Format String Added", "matrix": [row[:] for row in fully_generated_qr_matrix]})
+
+        overview_dialog = SlideshowOverviewDialog(
+            steps, fully_generated_qr_matrix,
+            foreground_colour=self.settings["foreground_colour"],
+            background_colour=self.settings["background_colour"]
+        )
+        overview_dialog.exec_()
 
 
 if __name__ == "__main__":

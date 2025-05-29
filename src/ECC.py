@@ -150,4 +150,3 @@ class ErrorCorrectionEngine:
             if sequence[i:i+pattern_length] == pattern:
                 count += 1
         return count
-
