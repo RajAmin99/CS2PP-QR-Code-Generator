@@ -1,8 +1,9 @@
 #! python3
 """
-This is the DataEncoding.py file, which contains the Encoder class.
-This will be used for encoding the data received (likely from the user) and passing it to the matrix builder
+This is the DataEncoding.py file, which contains the Encoder class
+This will be used for encoding the data received (probably from the user) and passing it to error correction
 """
+# library to mark types for my functions
 from typing import List
 
 
@@ -26,18 +27,18 @@ def _bits_to_codewords(bits: List[int]) -> List[int]:
 
 class Encoder:
     def __init__(self):
-        # Capacities of Bytes before padding
+        # capacities of Bytes before padding
         self.capacities = {
         1: 19, # Version 1
         2: 34 # Version 2
         }
         self.version: int = 1 #set by default to version 1
 
-    # Private method to get the current version, just in case
+    # private method to get the current version, just in case
     def _getVersion(self) -> int:
         return self.version
 
-    # Public method to detect the version based on the data length
+    # method to detect the version based on the data length
     def versionDetection(self, data: str) -> int:
         byte_length = len(data.encode('iso-8859-1'))
         if byte_length <= self.capacities[1]:
@@ -53,22 +54,22 @@ class Encoder:
 
     def _add_terminator_and_pad(self, bits: List[int], version: int) -> List[int]:
         """
-        Append:
-          a) terminator (up to 4 zeros)
-          b) zero-bit pad to align to byte boundary
-          c) pad codewords 0xEC, 0x11 alternating until capacity filled
+        Add:
+          terminater (up to 4 zeros),
+          zero-bit pad,
+          pad codewords
         """
         max_bits = self.capacities[version] * 8
 
-        # a) terminator
+        # terminater
         terminator_len = min(4, max_bits - len(bits))
         bits += [0] * terminator_len
 
-        # b) align to next byte
+        # aligning to the next byte
         if len(bits) % 8 != 0:
             bits += [0] * (8 - (len(bits) % 8))
 
-        # c) pad codewords
+        # padding the codewords
         pad_bytes = []
         pad_patterns = [0xEC, 0x11]
         i = 0
@@ -87,17 +88,17 @@ class Encoder:
 
         bits: List[int] = [0, 1, 0, 0]
 
-        # 2) character count (8 bits for versions 1-9)
+        # character count (8 bits for versions 1-9)
         bits += _int_to_bits(len(byte_vals), 8)
 
-        # 3) data bits
+        # data bits
         for b in byte_vals:
             bits += _int_to_bits(b, 8)
 
-        # 4) terminator, alignment and pad codewords
+        # terminater, alignment and pad codewords
         bits = self._add_terminator_and_pad(bits, version)
 
-        # 5) chunk into 8-bit codewords
+        # chunk into 8-bit codewords
         codewords = _bits_to_codewords(bits)
         return codewords
 
