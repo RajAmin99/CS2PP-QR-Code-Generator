@@ -1,6 +1,3 @@
-# Updated File: display.py
-# Reason: Adding a 4-module quiet zone.
-
 import sys
 from PyQt5.QtWidgets import (
     QApplication, QWidget, QPushButton, QVBoxLayout, QLineEdit,
@@ -8,34 +5,30 @@ from PyQt5.QtWidgets import (
 )
 from PyQt5.QtGui import QPixmap, QImage, QColor, QPainter
 from PyQt5.QtCore import Qt
-from PIL import Image  # Not used in matrix_to_colored_qpixmap directly anymore
 import io
 
 
 def matrix_to_qpixmap(matrix, square_size=5):
-    # This function seems less used for the final QR, but if it were, it should also have a quiet zone.
-    # For now, focusing on matrix_to_colored_qpixmap which is used in show_qr and slideshow.
-    # If this function is to be used for final display, it should be updated similarly.
     height_modules = len(matrix)
     width_modules = len(matrix[0])
 
     quiet_zone_modules = 4
 
-    # New dimensions including quiet zone
+    #new dimensions including quiet zone
     img_width_pixels = (width_modules + 2 * quiet_zone_modules) * square_size
     img_height_pixels = (height_modules + 2 * quiet_zone_modules) * square_size
 
-    # Using QImage directly for better color handling from the start if needed
+    #using QImage directly for better colour handling from the start if needed
     img = QImage(img_width_pixels, img_height_pixels, QImage.Format_Mono)  # Mono for black/white
     img.fill(Qt.white)  # Fill with white (background of quiet zone)
 
-    painter = QPainter(img)  # For drawing rectangles
+    painter = QPainter(img)  #for drawing rectangles
 
     for y_module in range(height_modules):
         for x_module in range(width_modules):
             colour = QColor("black") if matrix[y_module][x_module] == 1 else QColor("white")
 
-            # Calculate top-left pixel position, accounting for quiet zone
+            #calculate top-left pixel position, accounting for quiet zone
             pixel_x = (x_module + quiet_zone_modules) * square_size
             pixel_y = (y_module + quiet_zone_modules) * square_size
 
@@ -50,13 +43,13 @@ def matrix_to_colored_qpixmap(matrix, square_size=6, foreground_colour_str="blac
     height_modules = len(matrix)
     width_modules = len(matrix[0])
 
-    quiet_zone_modules = 4  # Standard quiet zone is 4 modules
+    quiet_zone_modules = 4  #standard quiet zone is 4 modules
 
-    # New dimensions including quiet zone
+    #new dimensions including quiet zone
     img_width_pixels = (width_modules + 2 * quiet_zone_modules) * square_size
     img_height_pixels = (height_modules + 2 * quiet_zone_modules) * square_size
 
-    # Attempt to parse custom colour strings for foreground and background
+    #processing user-defined color strings for foreground and background
     try:
         foreground_qcolour = QColor(foreground_colour_str)
         if not foreground_qcolour.isValid():
@@ -64,7 +57,7 @@ def matrix_to_colored_qpixmap(matrix, square_size=6, foreground_colour_str="blac
             foreground_qcolour = QColor("black")
     except Exception as e:
         print(f"Error parsing foreground colour '{foreground_colour_str}': {e}. Using default black.")
-        foreground_qcolour = QColor("black")  # Default black
+        foreground_qcolour = QColor("black")  #default colour is black
 
     try:
         background_qcolour = QColor(background_colour_str)
@@ -73,16 +66,16 @@ def matrix_to_colored_qpixmap(matrix, square_size=6, foreground_colour_str="blac
             background_qcolour = QColor("white")
     except Exception as e:
         print(f"Error parsing background colour '{background_colour_str}': {e}. Using default white.")
-        background_qcolour = QColor("white")  # Default white
+        background_qcolour = QColor("white")  #default colour is white
 
     img = QImage(img_width_pixels, img_height_pixels, QImage.Format_RGB888)
-    img.fill(background_qcolour.rgb())  # Fill entire image with background (this creates the quiet zone)
+    img.fill(background_qcolour.rgb())  #fill entire image with background (this creates the quiet zone)
 
     for y_module in range(height_modules):
         for x_module in range(width_modules):
-            current_colour_q = None  # QColor object
+            current_colour_q = None
 
-            # Check if the current cell should be highlighted
+            #check if the current cell should be highlighted
             if highlight_map and (y_module, x_module) in highlight_map:
                 try:
                     highlight_qcolour_temp = QColor(highlight_map[(y_module, x_module)])
@@ -93,26 +86,23 @@ def matrix_to_colored_qpixmap(matrix, square_size=6, foreground_colour_str="blac
                 except Exception as e:
                     print(f"Error parsing highlight colour '{highlight_map[(y_module, x_module)]}': {e}.")
 
-            # If not highlighted or highlight colour was invalid, use foreground/background
+            #if not highlighted or highlight colour was invalid, use foreground/background
             if current_colour_q is None:
                 cell_value = matrix[y_module][x_module] if matrix[y_module][
                                                                x_module] is not None else 0  # Treat None as 0 (background)
                 current_colour_q = foreground_qcolour if cell_value == 1 else background_qcolour
 
-            # Calculate top-left pixel position for this module, accounting for quiet zone offset
+            #calculate top-left pixel position for this module, accounting for quiet zone offset
             pixel_x_start = (x_module + quiet_zone_modules) * square_size
             pixel_y_start = (y_module + quiet_zone_modules) * square_size
 
-            # Draw the module (square_size x square_size pixels)
-            # This is inefficient, QPainter.fillRect would be better.
+            #draw the module (square_size x square_size pixels)
             for dy in range(square_size):
                 for dx in range(square_size):
                     img.setPixel(pixel_x_start + dx, pixel_y_start + dy, current_colour_q.rgb())
 
-    # Optimization: Using QPainter for drawing rectangles (modules)
-    # Re-implementing with QPainter for efficiency:
     img_opt = QImage(img_width_pixels, img_height_pixels, QImage.Format_RGB888)
-    img_opt.fill(background_qcolour)  # Fill with background color for quiet zone
+    img_opt.fill(background_qcolour)  #fill with background color for quiet zone
 
     painter = QPainter(img_opt)
 
@@ -125,8 +115,8 @@ def matrix_to_colored_qpixmap(matrix, square_size=6, foreground_colour_str="blac
                     highlight_qcolour_temp = QColor(highlight_map[(y_module, x_module)])
                     if highlight_qcolour_temp.isValid():
                         current_draw_qcolour = highlight_qcolour_temp
-                except Exception:  # nosec
-                    pass  # Error already printed if verbose
+                except Exception:
+                    pass
 
             if current_draw_qcolour is None:
                 cell_value = matrix[y_module][x_module] if matrix[y_module][x_module] is not None else 0
@@ -135,7 +125,7 @@ def matrix_to_colored_qpixmap(matrix, square_size=6, foreground_colour_str="blac
             pixel_x = (x_module + quiet_zone_modules) * square_size
             pixel_y = (y_module + quiet_zone_modules) * square_size
 
-            # Only draw if not background (unless highlighted with background color, which is odd)
+            #only draw if not background (unless highlighted with background color, which is odd)
             if current_draw_qcolour != background_qcolour:
                 painter.fillRect(pixel_x, pixel_y, square_size, square_size, current_draw_qcolour)
             elif highlight_map and (y_module, x_module) in highlight_map:  # Ensure highlighted background still drawn
@@ -149,20 +139,17 @@ class QRCodeDialog(QDialog):
     def __init__(self, pixmap):
         super().__init__()
         self.setWindowTitle("Your QR Code")
-        # Adjust dialog size to better fit pixmap with quiet zone
-        # Pixmap includes quiet zone, so scale it directly.
-        # Let the pixmap scaling in QLabel handle the display size.
-        # Dialog size should be slightly larger than the scaled pixmap.
+
         scaled_width = 300
         scaled_height = 300
         self.setFixedSize(scaled_width + 40, scaled_height + 40)  # Add some padding
 
         layout = QVBoxLayout()
-        layout.setAlignment(Qt.AlignCenter)  # Center the label
+        layout.setAlignment(Qt.AlignCenter)
 
         label = QLabel()
         label.setPixmap(pixmap.scaled(scaled_width, scaled_height, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        label.setAlignment(Qt.AlignCenter)  # Center pixmap in label
+        label.setAlignment(Qt.AlignCenter)
         layout.addWidget(label)
 
         self.setLayout(layout)
@@ -174,7 +161,7 @@ class SettingsDialog(QDialog):
         self.setWindowTitle("QR Settings")
         layout = QVBoxLayout()
 
-        # Two QLineEdit for custom colour input
+        #two QLineEdit for custom colour input
         self.foreground_colour_input = QLineEdit()
         self.foreground_colour_input.setPlaceholderText("e.g., 'black', '#000000', 'rgb(0,0,0)'")
         layout.addWidget(QLabel("Foreground Colour:"))
@@ -238,13 +225,13 @@ class SlideshowOverviewDialog(QDialog):
             step_v_layout.setAlignment(Qt.AlignCenter)
 
             pixmap = matrix_to_colored_qpixmap(
-                step_matrix, square_size=6,  # Default square size for steps
+                step_matrix, square_size=6,  #default square size for steps
                 foreground_colour_str=foreground_colour,
                 background_colour_str=background_colour,
                 highlight_map=highlight_map
             )
             image_label = QLabel()
-            # Ensure step images are not overly large, maintain aspect ratio
+            #ensure step images are not overly large, maintain aspect ratio
             image_label.setPixmap(
                 pixmap.scaled(220, 220, Qt.KeepAspectRatio, Qt.SmoothTransformation))  # Increased size for steps
             step_v_layout.addWidget(image_label)
@@ -271,7 +258,7 @@ class SlideshowOverviewDialog(QDialog):
         final_label_layout.addWidget(final_title_label)
 
         final_pixmap = matrix_to_colored_qpixmap(
-            final_matrix_for_display, square_size=8,  # Larger square size for final display
+            final_matrix_for_display, square_size=8,  #larger square size for final display
             foreground_colour_str=foreground_colour,
             background_colour_str=background_colour
         )
@@ -284,10 +271,6 @@ class SlideshowOverviewDialog(QDialog):
 
 
 class QRApp(QWidget):
-    # ... (QRApp class remains largely the same, ensure QPainter is imported if not already for matrix_to_qpixmap)
-    # Need to import QPainter in display.py
-    # from PyQt5.QtGui import QPixmap, QImage, QColor, QPainter
-    # Ah, QPainter is part of QtGui. Good.
 
     def __init__(self):
         super().__init__()
@@ -303,7 +286,7 @@ class QRApp(QWidget):
         self.warning_label = QLabel(
             "Be careful: QR codes can lead to phishing scams or malicious links."
         )
-        self.warning_label.setStyleSheet("color: red; font-weight: bold;")  # Corrected 'colour' to 'color' for CSS
+        self.warning_label.setStyleSheet("color: red; font-weight: bold;")
         self.layout.addWidget(self.warning_label)
 
         self.button = QPushButton("Create QR Code")
@@ -317,6 +300,4 @@ class QRApp(QWidget):
         self.setLayout(self.layout)
 
     def generate_qr_code(self):
-        pass  # To be overridden
-
-# No main execution block in display.py as it's a module
+        pass
