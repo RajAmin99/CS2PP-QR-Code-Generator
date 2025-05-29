@@ -6,6 +6,18 @@
 # CS2PP CW2 Practical B Group 07
 ## QR CODE COURSEWORK
 
+https://csgitlab.reading.ac.uk/er005096/cs2pp-cw2-practical-b-group-07
+
+Module Code: CS2PP
+
+Assignment report Title: QR Code Generator
+
+Student Number (e.g., 25098635): 31007728, 32005096, 32000291, 32018389
+
+Actual hrs spent for the assignment: ~30 each
+
+Which Artificial Intelligence tools used: Deepseek, ChatGPT
+
 </div>
 
 ### Operating Instructions and Functionality
