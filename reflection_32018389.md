@@ -1,0 +1,5 @@
+During this project I was assigned the role of building the matrix layout and patterns and also generating the format string to fill in the reserved areas. To do this I followed Thonky.com's QR code tutorial. Specifically the module placement guide and format string guide to design and implement the code. 
+
+The biggest challenge I faced during this process was the placement of bits within the matrix, around the specified required patterns for versions 1 and 2. This was challenging and required a lot of iteration tests due to the large quantity of bits to place and the repetitive nature of a binary string being hard to test quickly. If I was to do this module again I would create a large amount of test data which is more readable to speed up the testing process.
+
+The code I developed is important to the larger program as it is the core of a QR code. Building the QR code from a matrix in the back end. It is vital to have it correct before displaying the code to the user, with all required patterns, masking, and binary strings implemented as required per version.
