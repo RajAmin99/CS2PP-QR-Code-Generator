@@ -19,7 +19,7 @@ The program runs from "main.py", which contains the main function. It leverages 
     <li><b>Format_String_Generator.py:</b> Calculates and places the format string, indicating the error correction level and mask pattern used.</li>
     <li><b>display.py:</b> Creates the graphical user interface (GUI) using PyQt5, allowing users to input text and view the generated QR code.</li>
 </ul>
-The "main.py" script imports these modules and uses them to generate a GUI where the user can submit text. The program supports QR Code Versions 1 and 2, meaning input length is limited. If the input is too long, the GUI will display an error message, allowing the user to correct their input. Upon successful generation, the QR code image is displayed in a message box. The GUI is designed for user-friendliness, with clearly labelled buttons and a conventional layout. To run the application, ensure Python and the necessary libraries (PyQt5, reedsolo, Pillow) are installed, and then execute <code>python main.py</code> from your terminal.
+The "main.py" script imports these modules and uses them to generate a GUI where the user can submit text. The program supports QR Code Versions 1 and 2, meaning input length is limited. If the input is too long, the GUI will display an error message, allowing the user to correct their input. Upon successful generation, the QR code image is displayed in a message box. The GUI is designed for user-friendliness, with clearly labelled buttons and a conventional layout. To run the application, ensure Python and the necessary libraries (PyQt5, reedsolo, Pillow) are installed, and then execute <code>python src/main.py</code> from your terminal.
 </div>
 
 ### Summary of Programming Techniques
@@ -38,7 +38,7 @@ The "main.py" script imports these modules and uses them to generate a GUI where
 ### Summary of Social, Legal and Ethical Concepts
 
 <div>
-QR codes can be exploited by malicious actors for phishing or distributing malware, posing a significant risk, especially concerning personal data. Our program prioritises user awareness and safety. It does not store any user input data, and the generated QR codes are displayed temporarily, not saved to files, minimising data leakage risks and adhering to data protection principles. Crucially, the GUI includes a clear warning label about the potential dangers of scanning untrusted QR codes. Before generating a code, a confirmation dialog box appears, reinforcing this warning and asking the user to confirm they understand the risks before proceeding. This addresses ethical concerns by promoting transparency and risk mitigation. In terms of social considerations, while the core functionality is present, enhancements for broader accessibility and inclusivity (such as customizable colours or shapes) and educational features (like step-by-step visualizations) were not implemented, as noted in our 'Weaknesses' section. However, the inclusion of user warnings contributes to digital literacy by raising awareness of potential risks: 45, 56].
+QR codes can be exploited by malicious actors for phishing or distributing malware, posing a significant risk, especially concerning personal data. Our program prioritises user awareness and safety. It does not store any user input data, and the generated QR codes are displayed temporarily, not saved to files, minimising data leakage risks and adhering to data protection principles. Crucially, the GUI includes a clear warning label about the potential dangers of scanning untrusted QR codes. Before generating a code, a confirmation dialog box appears, reinforcing this warning and asking the user to confirm they understand the risks before proceeding. This addresses ethical concerns by promoting transparency and risk mitigation. In terms of social considerations, while the core functionality is present, enhancements for broader accessibility and inclusivity (such as customizable colours or shapes) and educational features (like step-by-step visualizations) were not implemented, as noted in our 'Weaknesses' section. However, the inclusion of user warnings contributes to digital literacy by raising awareness of potential risks.
 </div>
 
 ### Weaknesses and Flaws
@@ -47,9 +47,8 @@ QR codes can be exploited by malicious actors for phishing or distributing malwa
 While functional, the application has several limitations:
 <ul>
     <li><b>Version Limitation:</b> Only supports QR Code Versions 1 and 2, restricting the maximum input string length significantly. Longer inputs will result in an error.</li>
-    <li><b>Basic GUI:</b> The user interface is functional but lacks advanced features or customisation options. While the coursework brief mentions inclusive customisation as an *enhancement*, this has not been implemented.</li>
+    <li><b>Basic GUI:</b> The user interface is functional but lacks advanced features or customisation options. While the coursework brief mentions inclusive customisation as an enhancement, this has not been implemented.</li>
     <li><b>Format String Generation:</b> The "Format_String_Generator.py" module uses a complex and potentially fragile method for calculating and placing the format string, involving string-based XOR operations and hardcoded indices. This could be prone to errors and is difficult to maintain.</li>
-    <li><b>No Step-by-Step Display:</b> The *enhancement* feature to show a step-by-step visualisation of the QR code creation process is not implemented.</li>
     <li><b>Dependency Issues:</b> The program relies on specific versions of Python and external libraries ("PyQt5", "reedsolo", "Pillow"). Changes in these dependencies could break functionality.</li>
     <li><b>Error Handling:</b> While it handles overly long input, more granular error handling (e.g., for unsupported characters, though 'iso-8859-1' is broad) is limited.</li>
     <li><b>Potential Misuse:</b> Like any QR generator, it could potentially be used to generate codes leading to harmful websites, although we warn users, the tool itself doesn't prevent this.</li>
@@ -63,9 +62,9 @@ The application takes several steps to manage data and security:
 <ul>
     <li><b>Input Handling:</b> The program checks for empty input and validates input length against Version 1 and 2 capacities, raising a "ValueError" if it's too long. It uses 'iso-8859-1' encoding.</li>
     <li><b>Error Handling:</b> Basic error handling is present in "main.py" via a try-except block to catch issues during generation and display them in a "QMessageBox".</li>
-    <li><b>Data Minimisation:</b> No user data is stored or saved; it exists only transiently during the QR code generation and display process.</li>
+    <li><b>Data Minimisation:</b> No user data is stored or saved. Its only used during the QR code generation and display process.</li>
     <li><b>User Warnings:</b> Explicit warnings about potential QR code risks (phishing, malware) are displayed in the GUI and a confirmation dialog, promoting user awareness and caution.</li>
-    <li><b>ECC Implementation:</b> Reed-Solomon error correction is used (Level L for V1, assumed M for V2), which ensures the QR code can withstand some damage or distortion and still be scannable, preserving data integrity to a degree.</li>
+    <li><b>ECC Implementation:</b> Reed-Solomon error correction is used (Level L for V1 and for V2), which ensures the QR code can withstand some damage or distortion and still be scannable, preserving data integrity to a degree.</li>
 </ul>
 </div>
 
@@ -75,7 +74,7 @@ The application takes several steps to manage data and security:
 This application is suitable for generating basic QR codes for non-critical, real-world functions like:
 <ul>
     <li>Sharing short URLs or text snippets quickly.</li>
-    <li>Educational demonstrations of QR code principles (though it lacks the step-by-step feature).</li>
+    <li>Educational demonstrations of QR code principles.</li>
     <li>Simple information display in contexts where space or data volume isn't a major concern.</li>
 </ul>
 However, its limitations (Versions 1/2 only, basic GUI, lack of advanced features like logos or colour/shape customisation) make it unsuitable for:
@@ -83,55 +82,13 @@ However, its limitations (Versions 1/2 only, basic GUI, lack of advanced feature
     <li>Applications requiring large amounts of data (e.g., complex contact cards, long Wi-Fi credentials).</li>
     <li>Professional marketing campaigns demanding high customisation and branding.</li>
     <li>High-security environments where advanced encoding or encryption might be needed.</li>
-    <li>Situations requiring higher QR versions or specific error correction levels beyond L (V1) and M (V2).</li>
+    <li>Situations requiring higher QR versions or specific error correction levels beyond L.</li>
 </ul>
 </div>
 
 ### Intermediate Proofs
 
 <div>
-Here we demonstrate the functionality for the test string "HELLO" (Version 1, ECC L, Mask 0):
-
-1.  **Data Encoding ("DataEncoding.py")**:
-    * Input: "HELLO"
-    * Bytes ("_str_to_bytes"): "[72, 69, 76, 76, 79]" (Length 5)
-    * Version ("versionDetection"): 1 (5 <= 19)
-    * Mode Bits: "0100" (Byte Mode)
-    * Character Count Bits (8 bits): "00000101" (5)
-    * Data Bits: "01001000 01000101 01001100 01001100 01001111"
-    * Combined Bits: "0100 00000101 01001000 01000101 01001100 01001100 01001111" (52 bits)
-    * Add Terminator & Pad ("_add_terminator_and_pad"):
-        * Terminator: "0000" (56 bits)
-        * Pad to Byte: Already aligned.
-        * Pad Codewords (0xEC, 0x11): 12 bytes added to reach 152 bits (19 codewords).
-    * Final Data Codewords (19 total): "[72, 69, 76, 76, 79, 0, 236, 17, 236, 17, 236, 17, 236, 17, 236, 17, 236, 17]"
-
-2.  **Error Correction ("ECC.py")**:
-    * Input: 19 data codewords.
-    * Version 1, ECC L: Requires 7 ECC codewords.
-    * "RSCodec(nsym=7).encode(data)" is called.
-    * Output: 26 total codewords (19 data + 7 ECC). (Exact ECC values depend on "reedsolo" implementation).
-
-3.  **Matrix Building ("MatrixBuilder.py")**:
-    * A 21x21 matrix is initialised.
-    * Finder patterns (7x7) are placed at top-left, top-right, and bottom-left.
-    * Separators (white) are placed around finder patterns.
-    * Timing patterns (alternating black/white) are placed between finder patterns.
-    * The Dark Module is added.
-    * Format Information areas are reserved.
-    * The 26 codewords (208 bits) are placed in a zigzag pattern, skipping reserved areas.
-
-4.  **Format String ("Format_String_Generator.py")**:
-    * ECL = L (01), Mask = 0 (000).
-    * 5-bit string: "01000".
-    * Polynomial division and XOR with mask "101010000010010" is performed to get the final 15-bit format string.
-    * This string is placed in the reserved Format Information areas.
-
-5.  **Masking ("ECC.py")**:
-    * The chosen mask (Pattern 0: "(i + j) % 2 == 0") is applied.
-    * Modules *not* in protected areas (finders, timing, format) are flipped if "(row + col) % 2 == 0".
-    * This results in the final scannable QR matrix.
-
 </div>
 
 ### Screen-Recording of Usage
