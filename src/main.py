@@ -1,21 +1,23 @@
-# Updated File: main.py
-# Reason: Re-adding ecc_combo and settings features to FullQRApp.__init__
-
+# main.py
 # !python3
 
 import sys
 from PyQt5.QtWidgets import (
-    QApplication, QMessageBox, QLabel, QComboBox, QPushButton, QHBoxLayout  # Other widgets imported from display
+    QApplication, QMessageBox, QLabel, QComboBox, QPushButton, QHBoxLayout  # QComboBox no longer used for ECC
 )
 # Import display-related classes and functions from display.py
 from display import QRApp, QRCodeDialog, SettingsDialog, SlideshowOverviewDialog, matrix_to_colored_qpixmap
 from ECC import ErrorCorrectionEngine
 from MatrixBuilder import (
-    build_matrix, add_finder_pattern, add_separators, add_timing_patterns,
-    add_dark_module, add_reserved_areas, add_alignment_pattern, add_data_bits
+    build_matrix  # Functions like add_finder_pattern etc. are used internally by build_matrix or for slideshow
 )
 import DataEncoding
 from Format_String_Generator import format_str_generator, addFormatStr
+# Specific MatrixBuilder functions for slideshow construction
+from MatrixBuilder import (
+    add_finder_pattern, add_separators, add_timing_patterns,
+    add_dark_module, add_reserved_areas, add_alignment_pattern
+)
 
 Encoder = DataEncoding.Encoder()
 ecc_engine = ErrorCorrectionEngine()
@@ -26,25 +28,14 @@ class FullQRApp(QRApp):
         super().__init__()
         self.setGeometry(100, 100, 800, 600)
 
-        # Add ECC level selection
-        self.ecc_label = QLabel("ECC Level:")
-        self.ecc_combo = QComboBox()
-        self.ecc_combo.addItems(["L", "M"])  # Low and Medium ECC levels
+        # ECC level UI elements have been removed.
+        # The application will default to ECC Level "L" as configured in ECC.py.
 
-        ecc_layout = QHBoxLayout()
-        ecc_layout.addWidget(self.ecc_label)
-        ecc_layout.addWidget(self.ecc_combo)
-        # Insert ECC selection UI elements into the layout.
-        # Original QRApp layout: entry (0), warning_label (1), create_button (2), exit_button (3)
-        # Inserting ecc_layout at index 1, after the entry field.
-        self.layout.insertLayout(1, ecc_layout)
-
-        # Settings button and functionality
         self.settings_button = QPushButton("Settings")
         self.settings_button.clicked.connect(self.open_settings)
-        # Insert settings_button. After ecc_layout at index 1, warning_label is at 2.
-        # So, insert settings_button at index 3, before the original create_button.
-        self.layout.insertWidget(3, self.settings_button)
+        # Insert settings_button. Original QRApp layout: entry (0), warning_label (1), create_button (2), exit_button (3)
+        # Settings button will be placed at index 2, between warning_label and create_button.
+        self.layout.insertWidget(2, self.settings_button)
 
         self.settings = {
             "foreground_colour": "black",
@@ -81,15 +72,13 @@ class FullQRApp(QRApp):
             data_codewords = Encoder.encode_data(text)
             current_version = Encoder.version
 
-            # This line caused the error, should now work as self.ecc_combo is initialized
-            selected_ecc_level = self.ecc_combo.currentText()
-
-            if current_version in ecc_engine.ecc_config:
-                ecc_engine.ecc_config[current_version]["ecc_level"] = selected_ecc_level
-            else:
-                raise ValueError(f"ECC config not found for version {current_version}")
+            # ECC level is now determined by the ecc_engine's internal configuration (ECC.py),
+            # which is set to "L" for supported versions.
+            # No need to read from a combo box or update ecc_engine.ecc_config here for the level.
 
             ecc_blocks = ecc_engine.generate_ecc(bytearray(data_codewords))
+            # ecc_blocks["ecc_level"] will be "L" based on ECC.py settings
+
             matrix_before_masking, protected_areas_from_build = build_matrix(ecc_blocks)
 
             mask_result = ecc_engine.evaluate_masks(
@@ -100,7 +89,7 @@ class FullQRApp(QRApp):
             best_mask_pattern_id = mask_result["best_mask"]
 
             final_format_string = format_str_generator(
-                ecl=ecc_blocks["ecc_level"],
+                ecl=ecc_blocks["ecc_level"],  # This will be "L"
                 maskNo=best_mask_pattern_id
             )
 
@@ -113,7 +102,7 @@ class FullQRApp(QRApp):
                 self.show_matrix_slideshow_overview(
                     text_data=text,
                     version=current_version,
-                    ecc_level=ecc_blocks["ecc_level"],
+                    ecc_level=ecc_blocks["ecc_level"],  # "L"
                     initial_matrix_elements=protected_areas_from_build,
                     unmasked_data_matrix=matrix_before_masking,
                     best_mask_id=best_mask_pattern_id,
@@ -190,10 +179,10 @@ class FullQRApp(QRApp):
                       "highlight_map": highlight_map_reserved})
 
         if version >= 2:
-            current_matrix_for_slideshow, temp_protected = add_alignment_pattern(current_matrix_for_slideshow,
-                                                                                 temp_protected)
+            matrix_with_align = [row[:] for row in current_matrix_for_slideshow]
+            matrix_with_align, _ = add_alignment_pattern(matrix_with_align, set(temp_protected))
             steps.append(
-                {"title": "Step 7: Alignment Pattern", "matrix": [row[:] for row in current_matrix_for_slideshow]})
+                {"title": "Step 7: Alignment Pattern", "matrix": matrix_with_align})
         else:
             steps.append({"title": "Step 7: (No Alignment Pattern for V1)",
                           "matrix": [row[:] for row in current_matrix_for_slideshow]})
@@ -221,8 +210,6 @@ class FullQRApp(QRApp):
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
-    #from PyQt5.QtGui import QPainter
-
     window = FullQRApp()
     window.show()
     sys.exit(app.exec_())

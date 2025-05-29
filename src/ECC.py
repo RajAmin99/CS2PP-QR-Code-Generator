@@ -1,16 +1,18 @@
+# ECC.py
 from reedsolo import RSCodec
 import DataEncoding
 
 Encoder = DataEncoding.Encoder()
 
+
 class ErrorCorrectionEngine:
     def __init__(self):
         self.version_thresholds = Encoder.capacities
-        
+
         # error correction configuration for each version
         self.ecc_config = {
-            1: {"ecc_level": "L", "nsym": 7},# 7 error correction codewords for V1
-            2: {"ecc_level": "M", "nsym": 10}# 10 error correction codewords for V2
+            1: {"ecc_level": "L", "nsym": 7},  # 7 error correction codewords for V1
+            2: {"ecc_level": "L", "nsym": 10}  # 10 error correction codewords for V2 (Changed from M to L)
         }
 
         # QR code standard mask patterns
@@ -43,14 +45,14 @@ class ErrorCorrectionEngine:
         encoded = rs.encode(data)
         return {
             "data": data,
-            "ecc_codewords": encoded[-config["nsym"] :],
+            "ecc_codewords": encoded[-config["nsym"]:],
             "version": version,
             "ecc_level": config["ecc_level"],
             "total_codewords": len(encoded)
         }
 
-# penalty scoring and multiple masking (optional portion)
-    
+    # penalty scoring and multiple masking (optional portion)
+
     def evaluate_masks(self, qr_matrix: list, protected_areas: set) -> dict:
         # test all 8 mask patterns to find the optimal one
         best_pattern = None
@@ -59,8 +61,8 @@ class ErrorCorrectionEngine:
         for pattern_id in self.mask_patterns:
             # apply current mask pattern
             masked_matrix = self._apply_mask_pattern(
-                qr_matrix, 
-                pattern_id, 
+                qr_matrix,
+                pattern_id,
                 protected_areas
             )
             current_penalty = self._calculate_mask_penalty(masked_matrix)
@@ -85,7 +87,7 @@ class ErrorCorrectionEngine:
                 # flip module if mask condition is true
                 if self.mask_patterns[pattern_id](row, col):
                     masked_matrix[row][col] ^= 1
-                    
+
         return masked_matrix
 
     def _calculate_mask_penalty(self, matrix: list) -> int:
@@ -110,7 +112,7 @@ class ErrorCorrectionEngine:
         penalty = 0
         current_run = 1
         for i in range(1, len(module_line)):
-            if module_line[i] == module_line[i-1]:
+            if module_line[i] == module_line[i - 1]:
                 current_run += 1
             else:
                 if current_run >= 5:
@@ -126,8 +128,8 @@ class ErrorCorrectionEngine:
         size = len(matrix)
         for row in range(size - 1):
             for col in range(size - 1):
-                if (matrix[row][col] == matrix[row+1][col] == 
-                    matrix[row][col+1] == matrix[row+1][col+1]):
+                if (matrix[row][col] == matrix[row + 1][col] ==
+                        matrix[row][col + 1] == matrix[row + 1][col + 1]):
                     penalty += 3
         return penalty
 
@@ -153,7 +155,6 @@ class ErrorCorrectionEngine:
         count = 0
         pattern_length = len(pattern)
         for i in range(len(sequence) - pattern_length + 1):
-            if sequence[i:i+pattern_length] == pattern:
+            if sequence[i:i + pattern_length] == pattern:
                 count += 1
         return count
-
