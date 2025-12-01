@@ -8,6 +8,8 @@
 
 https://csgitlab.reading.ac.uk/er005096/cs2pp-cw2-practical-b-group-07
 
+https://github.com/RajAmin99/CS2PP-QR-Code-Generator
+
 Module Code: CS2PP
 
 Assignment report Title: QR Code Generator
